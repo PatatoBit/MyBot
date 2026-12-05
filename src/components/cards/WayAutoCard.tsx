@@ -23,7 +23,7 @@ export function WayAutoCard() {
           <img
             src={wayautoCard.iconSrc}
             alt=""
-            className="absolute -top-6 left-4 size-12 rounded-[22%] border-[3px] border-bg-elevated shadow-sm"
+            className="absolute -top-6 left-4 size-12 rounded-[22%]"
           />
           <div className="flex items-start justify-between gap-3 pt-8">
             <div className="min-w-0">
