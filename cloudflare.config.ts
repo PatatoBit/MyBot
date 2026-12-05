@@ -17,13 +17,12 @@ export default defineConfig({
       LLM_PROVIDER: bindings.text("workers-ai"),
       SUPABASE_URL: bindings.secret(),
       SUPABASE_ANON_KEY: bindings.secret(),
-      SUPABASE_SERVICE_ROLE_KEY: bindings.secret(),
       CF_ACCOUNT_ID: bindings.secret(),
       CF_API_TOKEN: bindings.secret(),
       LLM_BASE_URL: bindings.text(""),
-      LLM_API_KEY: bindings.secret(),
       LLM_MODEL: bindings.text(""),
-      ADMIN_PASSWORD: bindings.secret(),
+      // Optional at runtime (admin, openai-compatible, seed): set with
+      // `wrangler secret put` when needed; omit from env so deploy does not require them.
     },
   }),
 });

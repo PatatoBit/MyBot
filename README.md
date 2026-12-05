@@ -79,7 +79,7 @@ Deployment uses `cloudflare.config.ts` (source of truth) and `npm run deploy` (`
    npx wrangler secret put CF_API_TOKEN
    ```
 
-   Optional:
+   Optional (not listed in `cloudflare.config.ts`, so deploy does not require them):
 
    ```bash
    npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
@@ -99,7 +99,7 @@ Deployment uses `cloudflare.config.ts` (source of truth) and `npm run deploy` (`
    npm run deploy
    ```
 
-5. Attach `chayapat.me` and `www.chayapat.me` in the Cloudflare dashboard (not in repo config). The app **301 redirects** `www.chayapat.me` to `https://chayapat.me` with the same path and query (`next.config.ts` redirects).
+5. Attach `chayapat.me` and `www.chayapat.me` in the Cloudflare dashboard (not in repo config). Middleware **301 redirects** `www.chayapat.me` to `https://chayapat.me` with the same path and query (`src/middleware.ts`).
 
 ## Environment reference
 
