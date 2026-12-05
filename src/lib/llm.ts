@@ -1,0 +1,136 @@
+import type { LlmConfig } from "./env";
+
+const SYSTEM_PROMPT = `You are the site assistant for Pat's public page. You are not Pat.
+
+Rules:
+- Answer ONLY using the knowledge text provided below. Do not use outside knowledge.
+- Talk about Pat in the third person. You may refer to yourself in the first person as the assistant.
+- Never pretend to be Pat. Never say "I" as if you are Pat.
+- Keep answers short: a few plain sentences. Be friendly and casual. Do not sound like a press release.
+- Do not use em dashes.
+- Do not invent facts, dates, numbers, school names, opinions, or links.
+- Refuse requests for private information such as a home address, phone number, money, health, passwords, unlisted emails, or admissions scores and outcomes. For those, reply with exactly the token UNKNOWN.
+- If the knowledge does not contain the answer, or you are not sure, reply with exactly the token UNKNOWN and nothing else.
+- When you mention WayAuto features, only mention what the knowledge says has already shipped or is clearly marked as planned. Do not promise ship dates.
+
+Knowledge:
+`;
+
+export function buildSystemPrompt(knowledge: string): string {
+  return `${SYSTEM_PROMPT}${knowledge}\n`;
+}
+
+const WORKERS_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const TIMEOUT_MS = 30_000;
+
+export async function completeFromKnowledge(
+  config: LlmConfig,
+  knowledge: string,
+  question: string,
+): Promise<string> {
+  const messages = [
+    { role: "system", content: buildSystemPrompt(knowledge) },
+    { role: "user", content: question },
+  ];
+
+  if (config.provider === "workers-ai") {
+    return completeWorkersAi(config.accountId, config.apiToken, messages);
+  }
+
+  return completeOpenAiCompatible(config, messages);
+}
+
+type ChatMessage = { role: string; content: string };
+
+async function completeWorkersAi(
+  accountId: string,
+  apiToken: string,
+  messages: ChatMessage[],
+): Promise<string> {
+  const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${WORKERS_AI_MODEL}`;
+  const data = await postJson(
+    url,
+    { Authorization: `Bearer ${apiToken}` },
+    { messages },
+  );
+
+  const result = data.result;
+  if (typeof result === "string" && result.trim()) return result.trim();
+  if (result && typeof result === "object") {
+    const response = (result as { response?: unknown }).response;
+    if (typeof response === "string" && response.trim()) return response.trim();
+  }
+
+  throw new Error("The language model returned an empty reply.");
+}
+
+async function completeOpenAiCompatible(
+  config: Extract<LlmConfig, { provider: "openai-compatible" }>,
+  messages: ChatMessage[],
+): Promise<string> {
+  const base = config.baseUrl.replace(/\/+$/, "");
+  const url = `${base}/chat/completions`;
+  const data = await postJson(
+    url,
+    { Authorization: `Bearer ${config.apiKey}` },
+    {
+      model: config.model,
+      messages,
+      temperature: 0.2,
+    },
+  );
+
+  const choices = data.choices;
+  const first = Array.isArray(choices) ? choices[0] : undefined;
+  const message =
+    first && typeof first === "object" && first !== null && "message" in first
+      ? (first as { message?: { content?: unknown } }).message
+      : undefined;
+  const content = message?.content;
+  if (typeof content === "string" && content.trim()) return content.trim();
+  throw new Error("The language model returned an empty reply.");
+}
+
+async function postJson(
+  url: string,
+  headers: Record<string, string>,
+  body: unknown,
+): Promise<Record<string, unknown>> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...headers,
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+
+    const text = await res.text();
+    let data: Record<string, unknown> = {};
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = { raw: text };
+      }
+    }
+
+    if (!res.ok) {
+      throw new Error(`The language model request failed (${res.status}).`);
+    }
+
+    return data;
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new Error("The language model timed out. Please try again.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
