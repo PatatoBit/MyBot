@@ -32,7 +32,7 @@ export const suggestionChips: SuggestionChip[] = [
   },
   {
     id: "study",
-    question: "What are you studying?",
+    question: "Where are you studying?",
     answer:
       "I'm studying at Patumwan Demonstration School for the last year. Heading into university soon.",
   },
