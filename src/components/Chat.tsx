@@ -109,7 +109,6 @@ export function Chat() {
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [usedChipIds, setUsedChipIds] = useState<string[]>(["who"]);
-  const [typingTick, setTypingTick] = useState(0);
   const [toggleOverContent, setToggleOverContent] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -117,6 +116,18 @@ export function Chat() {
 
   const isTyping = messages.some((m) => m.typing);
   const busy = pending || isTyping;
+
+  function stickToBottom(smooth = false) {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+
+    if (smooth && !prefersReducedMotion()) {
+      endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      return;
+    }
+
+    scroller.scrollTop = scroller.scrollHeight;
+  }
 
   useEffect(() => {
     const scroller = scrollRef.current;
@@ -155,9 +166,8 @@ export function Chat() {
   }, []);
 
   useEffect(() => {
-    const behavior = prefersReducedMotion() ? "auto" : "smooth";
-    endRef.current?.scrollIntoView({ behavior, block: "end" });
-  }, [messages, pending, typingTick]);
+    stickToBottom(!isTyping);
+  }, [messages, pending, isTyping]);
 
   function finishTyping(id: string) {
     setMessages((current) =>
@@ -322,7 +332,7 @@ export function Chat() {
                 <MessageBubble
                   key={message.id}
                   message={message}
-                  onTypingProgress={() => setTypingTick((n) => n + 1)}
+                  onTypingProgress={() => stickToBottom()}
                   onTypingDone={() => finishTyping(message.id)}
                   suggestionChips={showChips ? remainingChips : undefined}
                   onSuggestion={handleChip}
@@ -468,7 +478,8 @@ function SenderMeta({ at }: { at: string }) {
 function TypingCursor() {
   return (
     <span
-      className="typing-cursor ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[0.15em] bg-ink-soft align-baseline animate-[gpt-pulse_1s_ease-in-out_infinite]"
+      className="typing-cursor ml-0.5 inline-block w-[2px] bg-ink-soft align-text-bottom animate-[gpt-pulse_1s_ease-in-out_infinite]"
+      style={{ height: "1em" }}
       aria-hidden="true"
     />
   );
@@ -588,19 +599,33 @@ function OpeningIntro({
   }, [typing, fullBio]);
 
   const showCursor = typing && phase !== "done";
+  const finishedBio = (
+    <>
+      {intro.bioBefore}
+      <strong className="font-semibold text-ink">{intro.bioEmphasis}</strong>
+      {intro.bioAfter}
+    </>
+  );
 
   return (
-    <div className="space-y-2">
-      <p className="text-pretty font-semibold text-ink">
-        {intro.headline.slice(0, headlineCount)}
-        {showCursor && phase === "headline" ? <TypingCursor /> : null}
-      </p>
-      {headlineCount >= intro.headline.length ? (
-        <p className="text-pretty">
-          {renderTypedBio(bioCount)}
-          {showCursor && phase === "bio" ? <TypingCursor /> : null}
+    <div className="relative">
+      {/* Reserve final height so mobile layout does not jump while typing. */}
+      <div className="invisible space-y-2" aria-hidden="true">
+        <p className="font-semibold text-ink">{intro.headline}</p>
+        <p>{finishedBio}</p>
+      </div>
+      <div className="absolute inset-0 space-y-2">
+        <p className="font-semibold text-ink">
+          {intro.headline.slice(0, headlineCount)}
+          {showCursor && phase === "headline" ? <TypingCursor /> : null}
         </p>
-      ) : null}
+        {headlineCount >= intro.headline.length ? (
+          <p>
+            {renderTypedBio(bioCount)}
+            {showCursor && phase === "bio" ? <TypingCursor /> : null}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -656,7 +681,7 @@ function TypewriterText({
   }, [text]);
 
   return (
-    <p className="text-pretty whitespace-pre-wrap">
+    <p className="whitespace-pre-wrap">
       {shown}
       {shown.length < text.length ? <TypingCursor /> : null}
     </p>
@@ -719,7 +744,7 @@ function MessageBubble({
               onDone={onTypingDone}
             />
           ) : (
-            <p className="text-pretty whitespace-pre-wrap">{message.text}</p>
+            <p className="whitespace-pre-wrap">{message.text}</p>
           )}
         </div>
         {!message.typing && message.cached ? (
