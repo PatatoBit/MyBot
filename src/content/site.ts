@@ -1,7 +1,7 @@
-export const siteName = 'Chayapat "Pat" Pakham';
+export const siteName = "Chayapat Pakham";
 
 export const siteTagline =
-  "A developer, artist, and student from Thailand who likes making things that feel fun to use.";
+  "Pat (Chayapat Pakham): web developer, artist and student from Thailand. Swift Student Challenge winner";
 
 export const intro = {
   fullName: "Chayapat Pakham",
