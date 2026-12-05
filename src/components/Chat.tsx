@@ -129,6 +129,21 @@ export function Chat() {
     scroller.scrollTop = scroller.scrollHeight;
   }
 
+  function refocusComposerIfActive() {
+    const el = inputRef.current;
+    if (!el) return;
+    const active = document.activeElement;
+    // Keep focus only if the user is already in the composer (textarea or send).
+    if (active !== el && !el.form?.contains(active)) return;
+    el.focus();
+  }
+
+  function resetComposerHeight() {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+  }
+
   useEffect(() => {
     const scroller = scrollRef.current;
     if (!scroller) return;
@@ -175,7 +190,7 @@ export function Chat() {
         message.id === id ? { ...message, typing: false } : message,
       ),
     );
-    inputRef.current?.focus();
+    refocusComposerIfActive();
   }
 
   function pushAssistant(reply: Omit<ChatMessage, "id" | "role" | "typing" | "at">) {
@@ -214,7 +229,6 @@ export function Chat() {
         animate: true,
       },
     ]);
-    inputRef.current?.focus();
   }
 
   async function ask(question: string) {
@@ -230,21 +244,15 @@ export function Chat() {
     };
     setMessages((current) => [...current, userMessage]);
     setInput("");
+    resetComposerHeight();
+    refocusComposerIfActive();
 
     if (isAgeQuestion(trimmed)) {
       pushAssistant({ text: ageAnswer, card: "age" });
-      if (inputRef.current) {
-        inputRef.current.style.height = "auto";
-        inputRef.current.focus();
-      }
       return;
     }
 
     setPending(true);
-    if (inputRef.current) {
-      inputRef.current.style.height = "auto";
-      inputRef.current.focus();
-    }
 
     try {
       const response = await fetch("/api/chat", {
@@ -287,7 +295,7 @@ export function Chat() {
       });
     } finally {
       setPending(false);
-      inputRef.current?.focus();
+      refocusComposerIfActive();
     }
   }
 
