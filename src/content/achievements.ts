@@ -17,9 +17,9 @@ export const achievements: Achievement[] = [
     when: "Nov 2026",
   },
   {
-    title: "IOAI",
-    detail: "National representative for the International Olympiad in Artificial Intelligence.",
-    when: "Jun 2026",
+    title: "NOAI / APOAI",
+    detail:
+      "National representative for the Thailand National Olympiad in Artificial Intelligence. Selected as Thailand's representative for APOAI.",
   },
   {
     title: "WWDC",
@@ -28,7 +28,17 @@ export const achievements: Achievement[] = [
   },
   {
     title: "Apple Swift Student Challenge",
-    detail: "Winner.",
+    detail: "Winner with AirEye.",
+    when: "2026",
+  },
+  {
+    title: "Today at Apple",
+    detail: "Spoke about AirEye at Apple Store Icon Siam.",
+    when: "2026",
+  },
+  {
+    title: "National Software Contest",
+    detail: "Finalist with CrossWorld.",
     when: "2026",
   },
   {

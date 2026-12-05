@@ -55,6 +55,16 @@ WayAuto on social media (these are the product accounts, not Pat's personal ones
 - X: [x.com/wayauto_app](https://x.com/wayauto_app)
 - Instagram: [instagram.com/wayauto_app](https://instagram.com/wayauto_app)
 
+### AirEye
+
+AirEye is Pat's Swift Student Challenge 2026 winning project. It is an iOS app that estimates air quality from a phone photo using Computer Vision and CoreML, without an external sensor. Results are shown as an AQI-style estimate with color, tips, and a short explanation. It also includes an interactive lesson about how computers see images and how AI works. The estimate is a proof-of-concept from a photo, not a replacement for official station readings.
+
+He was invited to speak about AirEye at a Today at Apple session at the Apple Store Icon Siam.
+
+### CrossWorld
+
+CrossWorld is a 3D word puzzle game that grows the crossword idea into X, Y, and Z space. Players use clues and letter overlaps across three axes. The content ties into sustainability themes. Pat handled the proposal, system architecture, game logic, and UI/UX. The project reached the National Software Contest 2026 (NSC) finals, after passing the proposal round. NSC is run by NSTDA / NECTEC.
+
 ### Other public work
 
 Pat's personal site currently features only WayAuto. He also has these public projects on GitHub:
@@ -90,9 +100,11 @@ Describe both only as in progress. Do not add scores, outcomes, interviews, date
 
 Public achievements:
 
-- Apple Swift Student Challenge winner in 2026. This is also in the meta description on chayapat.me and in the About me section on wayauto.app.
+- Apple Swift Student Challenge winner in 2026, with AirEye. This is also in the meta description on chayapat.me and in the About me section on wayauto.app.
 - He attended WWDC as one of two students from Thailand.
-- IOAI national representative (International Olympiad in Artificial Intelligence), June 2026.
+- Today at Apple speaker at Apple Store Icon Siam, sharing AirEye.
+- National Software Contest 2026 (NSC) finalist with CrossWorld.
+- NOAI national representative (Thailand National Olympiad in Artificial Intelligence). Selected as Thailand's representative for APOAI (Asia-Pacific Olympiad in AI).
 - POSN (สอวน.) Computer Camp 1 and Camp 2, September 2025.
 - SAT score 1460, November 2026. Do not invent section scores.
 - IELTS Academic overall band 8, from the computer-delivered test in November 2026. Do not invent section scores.
