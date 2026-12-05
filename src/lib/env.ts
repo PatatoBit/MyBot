@@ -1,7 +1,11 @@
+import { env as workerBindings } from "cloudflare:workers";
+
 function read(name: string): string | undefined {
-  const value = process.env[name];
-  if (value === undefined) return undefined;
-  const trimmed = value.trim();
+  const fromWorker = workerBindings[name as keyof typeof workerBindings];
+  const raw =
+    typeof fromWorker === "string" ? fromWorker : process.env[name];
+  if (raw === undefined) return undefined;
+  const trimmed = String(raw).trim();
   return trimmed.length > 0 ? trimmed : undefined;
 }
 

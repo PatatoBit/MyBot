@@ -1,0 +1,14 @@
+# Copy to .dev.vars for local vinext preview (vite preview / vite dev).
+# Same keys as production Worker secrets and vars. Never commit .dev.vars.
+
+SUPABASE_URL=https://xxxx.supabase.co
+SUPABASE_ANON_KEY=
+OWNER_ID=60e4637e-2e43-41ee-82d3-e46a550b0f5a
+LLM_PROVIDER=workers-ai
+CF_ACCOUNT_ID=
+CF_API_TOKEN=
+# SUPABASE_SERVICE_ROLE_KEY=
+# LLM_BASE_URL=
+# LLM_API_KEY=
+# LLM_MODEL=
+# ADMIN_PASSWORD=
