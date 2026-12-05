@@ -9,8 +9,21 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://chayapat.me"),
   title: siteName,
   description: siteTagline,
+  openGraph: {
+    title: siteName,
+    description: siteTagline,
+    type: "website",
+    url: "/",
+    siteName,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteName,
+    description: siteTagline,
+  },
 };
 
 export const viewport: Viewport = {
