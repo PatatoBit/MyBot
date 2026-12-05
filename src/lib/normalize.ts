@@ -24,17 +24,33 @@ function extractCardTrailer(text: string): {
   const trimmed = text.trim();
   const lines = trimmed.split("\n");
   const last = (lines[lines.length - 1] ?? "").trim();
-  const match = /^CARD:([a-z0-9_-]+)\s*$/i.exec(last);
-  if (!match) {
-    return { body: trimmed };
+
+  // Preferred form: CARD:<id> alone on the final line.
+  const alone = /^CARD:([a-z0-9_-]+)\s*$/i.exec(last);
+  if (alone) {
+    const body = lines.slice(0, -1).join("\n").trim();
+    const id = alone[1].toLowerCase();
+    if (isCardId(id)) {
+      return { body, card: id };
+    }
+    return { body };
   }
 
-  const body = lines.slice(0, -1).join("\n").trim();
-  const id = match[1].toLowerCase();
-  if (isCardId(id)) {
-    return { body, card: id };
+  // LLMs sometimes append CARD:<id> on the same line as the answer.
+  const inline = /(?:^|\s)CARD:([a-z0-9_-]+)\s*$/i.exec(last);
+  if (inline) {
+    const cleanedLast = last.slice(0, inline.index).trim();
+    const body = [...lines.slice(0, -1), cleanedLast]
+      .join("\n")
+      .trim();
+    const id = inline[1].toLowerCase();
+    if (isCardId(id)) {
+      return { body, card: id };
+    }
+    return { body };
   }
-  return { body };
+
+  return { body: trimmed };
 }
 
 export function parseAssistantReply(text: string): ParsedAssistantReply {
