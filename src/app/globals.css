@@ -21,6 +21,22 @@
   --tooltip-bg: #0d0d0d;
   --tooltip-ink: #ffffff;
   --link-underline: rgba(13, 13, 13, 0.35);
+  --image-outline: rgba(0, 0, 0, 0.1);
+  --elevation-raised:
+    0 0 0 1px rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-soft: cubic-bezier(0.25, 0.1, 0, 1);
+  --duration-fast: 150ms;
+  --duration-enter: 220ms;
+  --duration-exit: 160ms;
+  --z-dropdown: 100;
+  --z-tooltip: 300;
+  --hairline: 1px;
 }
 
 :root[data-theme="dark"],
@@ -45,6 +61,14 @@
   --tooltip-bg: #ffffff;
   --tooltip-ink: #0d0d0d;
   --link-underline: rgba(255, 255, 255, 0.55);
+  --image-outline: rgba(255, 255, 255, 0.1);
+  --elevation-raised: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+@media (min-resolution: 2dppx) {
+  :root {
+    --hairline: 0.5px;
+  }
 }
 
 @theme inline {
@@ -78,6 +102,14 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 button,
@@ -89,6 +121,13 @@ textarea {
 ::selection {
   background: var(--selection);
   color: var(--ink);
+}
+
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+  animation: none !important;
 }
 
 .chat-scroll {
@@ -118,6 +157,14 @@ textarea {
   background-clip: content-box;
 }
 
+.pressable {
+  transition: transform var(--duration-fast) ease-out;
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
 @keyframes gpt-pulse {
   0%,
   100% {
@@ -128,10 +175,10 @@ textarea {
   }
 }
 
-@keyframes chip-fade-in {
+@keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -142,24 +189,48 @@ textarea {
 @keyframes theme-icon-out {
   to {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(6px) scale(0.3);
+    filter: blur(3px);
   }
 }
 
 @keyframes theme-icon-in {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-6px) scale(0.3);
+    filter: blur(3px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+    filter: blur(0);
   }
 }
 
+.rise-in {
+  animation: rise-in var(--duration-enter) var(--ease-out) both;
+}
+
+.image-outline {
+  box-shadow: inset 0 0 0 1px var(--image-outline);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .rise-in,
   .theme-icon-out,
   .theme-icon-in {
     animation: none !important;
+  }
+
+  .pressable,
+  .pressable:active:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
+
+  .gpt-pulse,
+  .typing-cursor {
+    animation: none !important;
+    opacity: 1;
   }
 }

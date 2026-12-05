@@ -16,28 +16,22 @@ export function AchievementsCard() {
                 last ? "" : "pb-4"
               }`}
             >
-              <div className="relative">
-                <span
-                  className="relative z-10 mt-1.5 block size-2.5 rounded-full border-2 border-ink bg-bg"
-                  aria-hidden="true"
-                />
+              <div className="relative" aria-hidden="true">
+                <span className="relative z-10 mt-1.5 block size-2.5 rounded-full border-2 border-ink bg-bg" />
                 {!last ? (
-                  <span
-                    className="absolute left-1/2 top-4 bottom-[-1.375rem] w-px -translate-x-1/2 bg-rule-strong"
-                    aria-hidden="true"
-                  />
+                  <span className="absolute top-4 bottom-[-1.375rem] left-1/2 w-px -translate-x-1/2 bg-rule-strong" />
                 ) : null}
               </div>
               <div className="min-w-0">
-                <div className="flex items-baseline gap-3">
-                  <p className="min-w-0 flex-1 font-medium text-ink">
+                <div className="flex items-baseline gap-2 sm:gap-3">
+                  <p className="min-w-0 flex-1 text-pretty font-medium text-ink">
                     {item.title}
                   </p>
-                  <span className="w-[4.75rem] shrink-0 text-end text-[12px] tabular-nums text-ink-muted">
+                  <span className="w-[4.25rem] shrink-0 text-end text-[12px] tabular-nums text-ink-muted sm:w-[4.75rem]">
                     {item.when ?? ""}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[14px] leading-relaxed text-ink-soft">
+                <p className="mt-0.5 text-[14px] leading-relaxed text-pretty text-ink-soft sm:text-[15px]">
                   {item.detail}
                 </p>
               </div>

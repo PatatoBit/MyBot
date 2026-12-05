@@ -101,7 +101,7 @@ export function LinkCitations({
   links?: ContactLink[];
 }) {
   return (
-    <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <ul className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-0.5 sm:mt-3 sm:gap-x-2">
       {links.map((link) => {
         const external = !link.href.startsWith("mailto:");
         return (
@@ -110,14 +110,14 @@ export function LinkCitations({
               href={link.href}
               target={external ? "_blank" : undefined}
               rel={external ? "noreferrer" : undefined}
-              className="group inline-flex items-center gap-1.5 text-[14px] leading-none text-ink transition hover:opacity-80"
+              className="group inline-flex min-h-10 items-center gap-1.5 px-1.5 text-[14px] leading-none text-ink transition-[opacity,color] duration-150 ease-out hover:opacity-80 sm:min-h-9"
             >
               <LinkIcon label={link.label} />
-              <span className="underline decoration-dotted decoration-[color:var(--link-underline)] underline-offset-[3px] group-hover:decoration-ink">
+              <span className="underline decoration-dotted decoration-[color:var(--link-underline)] underline-offset-[3px] transition-[text-decoration-color] duration-150 ease-out group-hover:decoration-ink">
                 {link.label}
               </span>
               {external ? (
-                <ExternalArrow className="block size-[0.85cap] shrink-0 text-ink-muted group-hover:text-ink" />
+                <ExternalArrow className="block size-[0.85cap] shrink-0 text-ink-muted transition-colors duration-150 ease-out group-hover:text-ink" />
               ) : null}
             </a>
           </li>

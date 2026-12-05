@@ -19,7 +19,7 @@ export function MessageAttachment({ card }: { card?: CardId }) {
   if (!Card) return null;
 
   return (
-    <div className="animate-[chip-fade-in_0.35s_ease-out_both]">
+    <div className="rise-in" style={{ animationDelay: "40ms" }}>
       <Card />
     </div>
   );

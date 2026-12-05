@@ -59,7 +59,7 @@ function IconFor({ preference }: { preference: ThemePreference }) {
   return <SystemIcon className="size-5 text-ink" />;
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ overContent = false }: { overContent?: boolean }) {
   const [preference, setPreference] = useState<ThemePreference>("light");
   const [outgoing, setOutgoing] = useState<ThemePreference | null>(null);
   const [ready, setReady] = useState(false);
@@ -108,14 +108,18 @@ export function ThemeToggle() {
   }
 
   return (
-    <div className="flex w-full items-center justify-end pr-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:pr-3">
+    <div className="pointer-events-none absolute top-0 right-0 z-[var(--z-dropdown)] pt-[max(1rem,env(safe-area-inset-top))] pe-[max(1rem,env(safe-area-inset-right))] sm:pt-6 sm:pe-6">
       <button
         type="button"
         onClick={cycleTheme}
         aria-label={`Theme: ${labels[preference]}. Click to change.`}
         title={`Theme: ${labels[preference]}`}
-        className={`inline-flex size-8 items-center justify-center transition hover:opacity-100 ${
-          ready ? "opacity-80" : "opacity-0"
+        className={`pressable pointer-events-auto relative inline-flex size-11 items-center justify-center rounded-full transition-[opacity,transform,background-color,box-shadow] duration-150 ease-out hover:opacity-100 sm:size-10 ${
+          !ready
+            ? "opacity-0"
+            : overContent
+              ? "bg-bg opacity-100 shadow-[0_0_0_1px_var(--rule-strong)]"
+              : "bg-bg/80 opacity-80"
         }`}
       >
         <span className="relative inline-flex size-5 items-center justify-center overflow-hidden">
@@ -124,7 +128,7 @@ export function ThemeToggle() {
               key={`out-${outgoing}`}
               className="theme-icon-out absolute inset-0 flex items-center justify-center"
               style={{
-                animation: "theme-icon-out 180ms cubic-bezier(0.4, 0, 1, 1) forwards",
+                animation: "theme-icon-out 160ms cubic-bezier(0.4, 0, 1, 1) forwards",
               }}
             >
               <IconFor preference={outgoing} />
@@ -138,7 +142,8 @@ export function ThemeToggle() {
             style={
               outgoing
                 ? {
-                    animation: "theme-icon-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both",
+                    animation:
+                      "theme-icon-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both",
                   }
                 : undefined
             }
