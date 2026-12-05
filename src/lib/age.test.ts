@@ -10,13 +10,13 @@ import {
 } from "./age";
 
 describe("getDecimalAge", () => {
-  it("is exactly 0 at birth noon Bangkok", () => {
+  it("is exactly 0 at birth midnight Bangkok", () => {
     const birth = birthdayInstantMs(PAT_BIRTH.year);
     assert.equal(getDecimalAge(birth), 0);
     assert.equal(formatDecimalAge(getDecimalAge(birth)), "0.000000000");
   });
 
-  it("hits an exact integer at noon on each birthday", () => {
+  it("hits an exact integer at midnight on each birthday", () => {
     for (const year of [2009, 2018, 2026, 2027]) {
       const instant = birthdayInstantMs(year);
       const age = getDecimalAge(instant);
@@ -28,7 +28,7 @@ describe("getDecimalAge", () => {
     }
   });
 
-  it("is just under the next age one ms before birthday noon", () => {
+  it("is just under the next age one ms before birthday midnight", () => {
     const next = birthdayInstantMs(2026);
     const age = getDecimalAge(next - 1);
     assert.ok(age < 18);
@@ -43,14 +43,14 @@ describe("getDecimalAge", () => {
     assert.ok(Math.abs(age - 17.5) < 1e-9);
   });
 
-  it("uses Bangkok noon, not UTC noon", () => {
-    // 30 March 2026 12:00 Bangkok = 30 March 2026 05:00 UTC
-    const bangkokNoon = Date.UTC(2026, 2, 30, 5, 0, 0, 0);
-    assert.equal(birthdayInstantMs(2026), bangkokNoon);
-    assert.equal(getDecimalAge(bangkokNoon), 18);
+  it("uses Bangkok midnight, not UTC midnight", () => {
+    // 30 March 2026 00:00 Bangkok = 29 March 2026 17:00 UTC
+    const bangkokMidnight = Date.UTC(2026, 2, 29, 17, 0, 0, 0);
+    assert.equal(birthdayInstantMs(2026), bangkokMidnight);
+    assert.equal(getDecimalAge(bangkokMidnight), 18);
 
-    // One hour earlier is still 17.xxx in Bangkok (11:00 on the 30th)
-    const before = bangkokNoon - 3_600_000;
+    // One hour earlier is still 17.xxx in Bangkok (23:00 on the 29th)
+    const before = bangkokMidnight - 3_600_000;
     const age = getDecimalAge(before);
     assert.ok(age < 18);
     assert.ok(age > 17);

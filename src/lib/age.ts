@@ -31,9 +31,9 @@ export function bangkokLocalToUtcMs(
   );
 }
 
-/** Birthday rollover at 12:00 noon Asia/Bangkok. */
+/** Birthday rollover at 00:00 midnight Asia/Bangkok. */
 export function birthdayInstantMs(year: number): number {
-  return bangkokLocalToUtcMs(year, PAT_BIRTH.month, PAT_BIRTH.day, 12);
+  return bangkokLocalToUtcMs(year, PAT_BIRTH.month, PAT_BIRTH.day, 0);
 }
 
 function bangkokYearMonthDay(ms: number): {
@@ -50,7 +50,7 @@ function bangkokYearMonthDay(ms: number): {
 }
 
 /**
- * Continuous age in years. Exact integers land at 12:00 Asia/Bangkok on 30 March.
+ * Continuous age in years. Exact integers land at 00:00 Asia/Bangkok on 30 March.
  * Between birthdays the fractional part is progress through that Bangkok year.
  */
 export function getDecimalAge(now: Date | number = Date.now()): number {
