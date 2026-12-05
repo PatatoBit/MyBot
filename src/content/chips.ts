@@ -20,7 +20,7 @@ export const suggestionChips: SuggestionChip[] = [
     id: "wayauto",
     question: "What are you working on?",
     answer:
-      "My main public project is WayAuto, an iPhone app that records every trip in the background so you can just drive. The tagline is \"Automatic Drive Tracker for iPhone.\" It's in beta on TestFlight at wayauto.app.",
+      "My main public project is WayAuto, an iPhone app that records every trip in the background so you can just drive. It's in beta on TestFlight at wayauto.app.",
     card: "wayauto",
   },
   {
