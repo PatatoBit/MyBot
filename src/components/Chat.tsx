@@ -150,6 +150,7 @@ export function Chat() {
         typing: true,
       },
     ]);
+    inputRef.current?.focus();
   }
 
   async function ask(question: string) {
@@ -167,6 +168,7 @@ export function Chat() {
     setPending(true);
     if (inputRef.current) {
       inputRef.current.style.height = "auto";
+      inputRef.current.focus();
     }
 
     try {
@@ -294,7 +296,6 @@ export function Chat() {
           <div className="pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1">
             <Composer
               input={input}
-              pending={busy}
               canSend={canSend}
               inputRef={inputRef}
               onChange={onInputChange}
@@ -312,14 +313,12 @@ export function Chat() {
 
 function Composer({
   input,
-  pending,
   canSend,
   inputRef,
   onChange,
   onSubmit,
 }: {
   input: string;
-  pending: boolean;
   canSend: boolean;
   inputRef: RefObject<HTMLTextAreaElement | null>;
   onChange: (value: string) => void;
@@ -330,7 +329,7 @@ function Composer({
       <label htmlFor="question" className="sr-only">
         Ask a question about Pat
       </label>
-      <div className="flex items-end gap-1 rounded-[28px] bg-bg-panel px-3 py-2 shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
+      <div className="flex items-end gap-1 rounded-[28px] bg-bg-panel py-2 pr-2 pl-5 shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
         <textarea
           id="question"
           ref={inputRef}
@@ -345,8 +344,7 @@ function Composer({
           }}
           placeholder="Ask anything about Pat"
           autoComplete="off"
-          disabled={pending}
-          className="max-h-[200px] min-h-10 w-full resize-none bg-transparent px-1 py-2 text-[16px] leading-6 text-ink outline-none placeholder:text-ink-muted disabled:opacity-60"
+          className="max-h-[200px] min-h-10 w-full resize-none bg-transparent py-2 pr-1 pl-2 text-[16px] leading-6 text-ink outline-none placeholder:text-ink-muted"
         />
         <button
           type="submit"
@@ -533,7 +531,11 @@ function OpeningIntro({
           {typing && phase === "bio" ? <TypingCursor /> : null}
         </p>
       ) : null}
-      {linksVisible ? <LinkCitations /> : null}
+      {linksVisible ? (
+        <div className="animate-[chip-fade-in_0.35s_ease-out_both]">
+          <LinkCitations />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -606,7 +608,7 @@ function MessageBubble({
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] rounded-[22px] bg-bg-hover px-4 py-2.5 text-[15px] leading-relaxed text-ink sm:max-w-[75%]">
+        <div className="max-w-[85%] animate-[chip-fade-in_0.35s_ease-out_both] rounded-[22px] bg-bg-hover px-4 py-2.5 text-[15px] leading-relaxed text-ink sm:max-w-[75%]">
           {message.text}
         </div>
       </div>

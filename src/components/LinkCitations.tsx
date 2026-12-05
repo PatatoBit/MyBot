@@ -9,8 +9,7 @@ const iconColor: Record<string, string> = {
 };
 
 function LinkIcon({ label }: { label: string }) {
-  // 1cap matches capital-letter height so icons don't hang below the label
-  const common = "block size-[1cap] shrink-0";
+  const common = "block size-[1.15em] shrink-0";
   const color = iconColor[label] ?? "currentColor";
 
   switch (label) {
