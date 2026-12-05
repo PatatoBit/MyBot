@@ -234,7 +234,7 @@ export function Chat() {
   return (
     <div className="flex h-[100dvh] flex-col bg-bg text-ink">
       <ThemeToggle />
-      <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6">
+      <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-4 pt-2 sm:px-6">
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto py-4" aria-live="polite">
             <div className="flex flex-col gap-6">

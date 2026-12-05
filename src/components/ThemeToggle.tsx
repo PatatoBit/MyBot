@@ -88,17 +88,19 @@ export function ThemeToggle() {
   }
 
   return (
-    <button
-      type="button"
-      onClick={cycleTheme}
-      aria-label={`Theme: ${labels[preference]}. Click to change.`}
-      title={`Theme: ${labels[preference]}`}
-      className={`fixed top-[max(0.75rem,env(safe-area-inset-top))] right-4 z-30 inline-flex items-center gap-1.5 rounded-full border border-rule-strong bg-bg-panel/90 px-3 py-1.5 text-[13px] font-medium text-ink shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur-md transition hover:bg-bg-hover sm:right-6 ${
-        ready ? "opacity-100" : "opacity-0"
-      }`}
-    >
-      <IconFor preference={preference} />
-      <span>{labels[preference]}</span>
-    </button>
+    <div className="flex w-full items-center justify-end border-b border-rule px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:px-6">
+      <button
+        type="button"
+        onClick={cycleTheme}
+        aria-label={`Theme: ${labels[preference]}. Click to change.`}
+        title={`Theme: ${labels[preference]}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border border-rule-strong bg-bg-panel px-3 py-1.5 text-[13px] font-medium text-ink transition hover:bg-bg-hover ${
+          ready ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        <IconFor preference={preference} />
+        <span>{labels[preference]}</span>
+      </button>
+    </div>
   );
 }

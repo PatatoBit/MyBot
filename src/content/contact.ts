@@ -9,7 +9,7 @@ export const contactLinks: ContactLink[] = [
   { label: "Github", href: "https://github.com/PatatoBit" },
   { label: "Twitter", href: "https://twitter.com/patatobit" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/patato/" },
-  { label: "Ko-fi", href: "https://ko-fi.com/patatobit" },
+  { label: "Buy me a Coffee", href: "https://ko-fi.com/patatobit" },
 ];
 
 export const wayautoContact = {

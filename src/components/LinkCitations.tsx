@@ -5,7 +5,6 @@ const iconColor: Record<string, string> = {
   Github: "currentColor",
   Twitter: "currentColor",
   LinkedIn: "#0a66c2",
-  "Ko-fi": "#ff5e5b",
 };
 
 function LinkIcon({ label }: { label: string }) {
@@ -36,25 +35,6 @@ function LinkIcon({ label }: { label: string }) {
       return (
         <svg className={common} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ color }}>
           <path d="M6.9 8.7H3.8V20h3.1V8.7ZM5.3 4A1.8 1.8 0 1 0 5.3 7.6 1.8 1.8 0 0 0 5.3 4ZM20.2 20h-3.1v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V20H10v-11h3v1.5c.4-.8 1.5-1.7 3.1-1.7 3.3 0 3.9 2.2 3.9 5V20Z" />
-        </svg>
-      );
-    case "Ko-fi":
-      return (
-        <svg className={common} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ color }}>
-          <path
-            d="M4 7h12.5a3.5 3.5 0 0 1 0 7H16v1.5A4.5 4.5 0 0 1 11.5 20h-3A4.5 4.5 0 0 1 4 15.5V7Z"
-            stroke="currentColor"
-            strokeWidth="1.75"
-          />
-          <path
-            d="M16 9.5h1.2A2.8 2.8 0 0 1 20 12.3v0A2.8 2.8 0 0 1 17.2 15H16"
-            stroke="currentColor"
-            strokeWidth="1.75"
-          />
-          <path
-            d="M9.2 16.2c1.4-1.2 2.3-2.2 2.3-3.3A1.4 1.4 0 0 0 10 11.5c-.5 0-.9.2-1.2.6-.3-.4-.7-.6-1.2-.6a1.4 1.4 0 0 0-1.5 1.4c0 1.1.9 2.1 2.3 3.3Z"
-            fill="currentColor"
-          />
         </svg>
       );
     default:
@@ -108,7 +88,11 @@ export function LinkCitations({
               rel={external ? "noreferrer" : undefined}
               className="group inline-flex items-center gap-1.5 text-[14px] text-ink transition hover:opacity-80"
             >
-              <LinkIcon label={link.label} />
+              <span className="inline-flex size-3.5 shrink-0 items-center justify-center">
+                {link.label === "Buy me a Coffee" ? null : (
+                  <LinkIcon label={link.label} />
+                )}
+              </span>
               <span className="border-b border-dotted border-[color:var(--link-underline)] pb-px leading-none group-hover:border-ink">
                 {link.label}
               </span>
