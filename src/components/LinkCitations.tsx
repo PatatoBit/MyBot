@@ -5,11 +5,13 @@ const iconColor: Record<string, string> = {
   Github: "currentColor",
   Twitter: "currentColor",
   LinkedIn: "#0a66c2",
+  "Buy me a Coffee": "#ff5e5b",
 };
 
 function LinkIcon({ label }: { label: string }) {
-  const common = "size-3.5 shrink-0";
-  const color = iconColor[label] ?? "#e5e7eb";
+  // 1cap matches capital-letter height so icons don't hang below the label
+  const common = "block size-[1cap] shrink-0";
+  const color = iconColor[label] ?? "currentColor";
 
   switch (label) {
     case "Email":
@@ -35,6 +37,29 @@ function LinkIcon({ label }: { label: string }) {
       return (
         <svg className={common} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ color }}>
           <path d="M6.9 8.7H3.8V20h3.1V8.7ZM5.3 4A1.8 1.8 0 1 0 5.3 7.6 1.8 1.8 0 0 0 5.3 4ZM20.2 20h-3.1v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V20H10v-11h3v1.5c.4-.8 1.5-1.7 3.1-1.7 3.3 0 3.9 2.2 3.9 5V20Z" />
+        </svg>
+      );
+    case "Buy me a Coffee":
+      return (
+        <svg className={common} viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ color }}>
+          <path
+            d="M5 8h11v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8Z"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+          />
+          <path
+            d="M8 4.5c.5.8.5 1.5 0 2.3M11 4.5c.5.8.5 1.5 0 2.3"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+          />
         </svg>
       );
     default:
@@ -81,23 +106,19 @@ export function LinkCitations({
       {links.map((link) => {
         const external = !link.href.startsWith("mailto:");
         return (
-          <li key={link.href}>
+          <li key={link.href} className="flex">
             <a
               href={link.href}
               target={external ? "_blank" : undefined}
               rel={external ? "noreferrer" : undefined}
-              className="group inline-flex items-center gap-1.5 text-[14px] text-ink transition hover:opacity-80"
+              className="group inline-flex items-center gap-1.5 text-[14px] leading-none text-ink transition hover:opacity-80"
             >
-              <span className="inline-flex size-3.5 shrink-0 items-center justify-center">
-                {link.label === "Buy me a Coffee" ? null : (
-                  <LinkIcon label={link.label} />
-                )}
-              </span>
-              <span className="border-b border-dotted border-[color:var(--link-underline)] pb-px leading-none group-hover:border-ink">
+              <LinkIcon label={link.label} />
+              <span className="underline decoration-dotted decoration-[color:var(--link-underline)] underline-offset-[3px] group-hover:decoration-ink">
                 {link.label}
               </span>
               {external ? (
-                <ExternalArrow className="size-3 text-ink-muted group-hover:text-ink" />
+                <ExternalArrow className="block size-[0.85cap] shrink-0 text-ink-muted group-hover:text-ink" />
               ) : null}
             </a>
           </li>
