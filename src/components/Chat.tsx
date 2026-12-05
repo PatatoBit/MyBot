@@ -496,7 +496,7 @@ function OpeningIntro({
     let bioIndex = 0;
     let mode: "headline" | "pause" | "bio" = "headline";
     let pauseUntil = 0;
-    const delay = 22;
+    const delay = 10;
 
     const id = window.setInterval(() => {
       if (mode === "headline") {
@@ -505,7 +505,7 @@ function OpeningIntro({
         onProgressRef.current?.();
         if (headlineIndex >= intro.headline.length) {
           mode = "pause";
-          pauseUntil = Date.now() + 180;
+          pauseUntil = Date.now() + 80;
           setPhase("bio");
         }
         return;
