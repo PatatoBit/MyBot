@@ -2,11 +2,11 @@
 
 This file is a public-safe knowledge base for the chatbot on Pat's personal website, [chayapat.me](https://chayapat.me). Answer only from this file and from what the site itself already shows. If a fact is not here, say you don't know.
 
-Last reviewed: 24 November 2026 (Asia/Bangkok).
+Last reviewed: 5 December 2026 (Asia/Bangkok).
 
 ## Who Pat is
 
-Pat's full name is Chayapat Pakham. He goes by Pat.
+Pat's full name is Chayapat Pakham. He goes by Pat. His birthday is 30 March 2008.
 
 He is a developer, artist, and student from Thailand. His site says he likes making things that feel fun to use. He started in game dev, wandered through Machine Learning and apps, and landed on the web, where he has stayed.
 
@@ -94,7 +94,7 @@ Public achievements:
 - He attended WWDC as one of two students from Thailand.
 - IOAI national representative (International Olympiad in Artificial Intelligence), June 2026.
 - POSN (สอวน.) Computer Camp 1 and Camp 2, September 2025.
-- SAT score 1460.
+- SAT score 1460, November 2026. Do not invent section scores.
 - IELTS Academic overall band 8, from the computer-delivered test in November 2026. Do not invent section scores.
 
 ## How to contact him or find him online

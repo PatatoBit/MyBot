@@ -12,6 +12,11 @@ export const achievements: Achievement[] = [
     when: "Nov 2026",
   },
   {
+    title: "SAT",
+    detail: "Score 1460.",
+    when: "Nov 2026",
+  },
+  {
     title: "IOAI",
     detail: "National representative for the International Olympiad in Artificial Intelligence.",
     when: "Jun 2026",
@@ -25,10 +30,6 @@ export const achievements: Achievement[] = [
     title: "Apple Swift Student Challenge",
     detail: "Winner.",
     when: "2026",
-  },
-  {
-    title: "SAT",
-    detail: "Score 1460.",
   },
   {
     title: "POSN Computer",

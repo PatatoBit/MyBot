@@ -27,7 +27,7 @@ export const suggestionChips: SuggestionChip[] = [
     id: "achievements",
     question: "What has Pat achieved?",
     answer:
-      "I won Apple's Swift Student Challenge in 2026 and attended WWDC as one of two students from Thailand. I was also an IOAI national representative, completed POSN Computer Camp 1 and 2, scored 1460 on the SAT, and got an IELTS Academic overall band 8 in November 2026.",
+      "I won Apple's Swift Student Challenge in 2026 and attended WWDC as one of two students from Thailand. I was also an IOAI national representative, completed POSN Computer Camp 1 and 2, scored 1460 on the SAT in November 2026, and got an IELTS Academic overall band 8 that same month.",
     card: "achievements",
   },
   {
