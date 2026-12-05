@@ -6,4 +6,6 @@ export const wayautoCard = {
   status: "Beta on TestFlight",
   href: "https://wayauto.app",
   label: "wayauto.app",
+  bannerSrc: "/wayauto/banner.webp",
+  iconSrc: "/wayauto/app-icon.webp",
 };
