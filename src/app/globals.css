@@ -1,33 +1,70 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f3efe6;
-  --paper-deep: #e8e1d3;
-  --ink: #1c1914;
-  --ink-soft: #5c564b;
-  --rule: #d4cdb8;
-  --card: #fffaf2;
-  --accent: #2c5b48;
-  --accent-hover: #214536;
-  --accent-soft: #e3eee8;
-  --danger: #8a3b2b;
-  --danger-soft: #f6e8e4;
+  --bg: #ffffff;
+  --bg-elevated: #f7f7f7;
+  --bg-panel: #f0f0f0;
+  --bg-hover: #e6e6e6;
+  --ink: #0d0d0d;
+  --ink-soft: #3f3f3f;
+  --ink-muted: #8e8e8e;
+  --rule: rgba(0, 0, 0, 0.08);
+  --rule-strong: rgba(0, 0, 0, 0.14);
+  --accent: #0d0d0d;
+  --accent-hover: #2a2a2a;
+  --accent-soft: rgba(0, 0, 0, 0.06);
+  --send: #0d0d0d;
+  --send-ink: #ffffff;
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.1);
+  --selection: rgba(0, 0, 0, 0.12);
+  --tooltip-bg: #0d0d0d;
+  --tooltip-ink: #ffffff;
+  --link-underline: rgba(13, 13, 13, 0.35);
+}
+
+:root[data-theme="dark"],
+.dark {
+  --bg: #000000;
+  --bg-elevated: #171717;
+  --bg-panel: #212121;
+  --bg-hover: #2f2f2f;
+  --ink: #ffffff;
+  --ink-soft: #d1d1d1;
+  --ink-muted: #8e8e8e;
+  --rule: rgba(255, 255, 255, 0.1);
+  --rule-strong: rgba(255, 255, 255, 0.18);
+  --accent: #ffffff;
+  --accent-hover: #ececec;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --send: #ffffff;
+  --send-ink: #0d0d0d;
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --selection: rgba(255, 255, 255, 0.2);
+  --tooltip-bg: #ffffff;
+  --tooltip-ink: #0d0d0d;
+  --link-underline: rgba(255, 255, 255, 0.55);
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-paper-deep: var(--paper-deep);
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-panel: var(--bg-panel);
+  --color-bg-hover: var(--bg-hover);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
+  --color-ink-muted: var(--ink-muted);
   --color-rule: var(--rule);
-  --color-card: var(--card);
+  --color-rule-strong: var(--rule-strong);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
+  --color-send: var(--send);
+  --color-send-ink: var(--send-ink);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-geist-sans);
-  --font-serif: var(--font-newsreader);
 }
 
 * {
@@ -38,15 +75,9 @@ html,
 body {
   height: 100%;
   margin: 0;
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-}
-
-body {
-  background-image:
-    radial-gradient(circle at top, rgba(255, 255, 255, 0.55), transparent 42%),
-    linear-gradient(180deg, var(--paper) 0%, #efe8da 100%);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 button,
@@ -56,6 +87,27 @@ textarea {
 }
 
 ::selection {
-  background: var(--accent-soft);
+  background: var(--selection);
   color: var(--ink);
+}
+
+@keyframes gpt-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes chip-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

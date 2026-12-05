@@ -5,10 +5,9 @@ export type ContactLink = {
 
 // Links taken only from seed/about-pat.md. Do not invent additional accounts.
 export const contactLinks: ContactLink[] = [
-  { label: "Website", href: "https://chayapat.me" },
   { label: "Email", href: "mailto:pathonscript@gmail.com" },
-  { label: "GitHub", href: "https://github.com/PatatoBit" },
-  { label: "X", href: "https://twitter.com/patatobit" },
+  { label: "Github", href: "https://github.com/PatatoBit" },
+  { label: "Twitter", href: "https://twitter.com/patatobit" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/patato/" },
   { label: "Ko-fi", href: "https://ko-fi.com/patatobit" },
 ];

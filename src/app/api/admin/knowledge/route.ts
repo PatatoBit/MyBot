@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { getAdminPassword, getSupabaseConfig } from "@/lib/env";
+import {
+  getAdminPassword,
+  getSupabaseConfig,
+  isDevAdminOpen,
+} from "@/lib/env";
 import { createServerClient, getKnowledge } from "@/lib/supabase";
 
 function unauthorized(message: string, status = 401) {
@@ -7,10 +11,12 @@ function unauthorized(message: string, status = 401) {
 }
 
 function checkPassword(provided: string | null): NextResponse | null {
+  if (isDevAdminOpen()) return null;
+
   const expected = getAdminPassword();
   if (!expected) {
     return unauthorized(
-      "Admin is disabled. Set ADMIN_PASSWORD in .env.local to use this local editor. It needs real auth before any public deploy.",
+      "Admin is disabled. Set ADMIN_PASSWORD in .env.local, or run `npm run dev` so the editor opens automatically. It needs real auth before any public deploy.",
       503,
     );
   }
@@ -34,12 +40,18 @@ export async function GET(request: Request) {
 
   if (result.error) {
     return NextResponse.json(
-      { error: "Could not load knowledge. Check that the migration has been applied." },
+      {
+        error:
+          "Could not load knowledge. Check that the migration has been applied.",
+      },
       { status: 500 },
     );
   }
 
-  return NextResponse.json({ knowledge: result.data?.[0] ?? null });
+  return NextResponse.json({
+    knowledge: result.data?.[0] ?? null,
+    openDev: isDevAdminOpen(),
+  });
 }
 
 export async function POST(request: Request) {
@@ -61,7 +73,10 @@ export async function POST(request: Request) {
 
   const text = typeof body.body === "string" ? body.body.trim() : "";
   if (!text) {
-    return NextResponse.json({ error: "Knowledge text cannot be empty." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Knowledge text cannot be empty." },
+      { status: 400 },
+    );
   }
 
   const title =
@@ -85,7 +100,10 @@ export async function POST(request: Request) {
 
   if (existing.error) {
     return NextResponse.json(
-      { error: "Could not update knowledge. Check that the migration has been applied." },
+      {
+        error:
+          "Could not update knowledge. Check that the migration has been applied.",
+      },
       { status: 500 },
     );
   }
@@ -111,5 +129,8 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({ knowledge: saved.data });
+  return NextResponse.json({
+    knowledge: saved.data,
+    openDev: isDevAdminOpen(),
+  });
 }

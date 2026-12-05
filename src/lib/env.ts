@@ -87,3 +87,10 @@ export function getLlmConfig():
 export function getAdminPassword(): string | undefined {
   return read("ADMIN_PASSWORD");
 }
+
+/** Local-only: skip admin password while developing. Never enable this in production. */
+export function isDevAdminOpen(): boolean {
+  if (process.env.NODE_ENV === "development") return true;
+  const flag = read("DEV_OPEN_ADMIN")?.toLowerCase();
+  return flag === "1" || flag === "true" || flag === "yes";
+}
