@@ -399,16 +399,141 @@ function SenderMeta({ at }: { at: string }) {
   );
 }
 
-function OpeningIntro() {
+function TypingCursor() {
+  return (
+    <span
+      className="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[0.15em] bg-ink-soft align-baseline animate-[gpt-pulse_1s_ease-in-out_infinite]"
+      aria-hidden="true"
+    />
+  );
+}
+
+function renderTypedBio(count: number) {
+  const before = intro.bioBefore;
+  const emphasis = intro.bioEmphasis;
+  const after = intro.bioAfter;
+
+  if (count <= before.length) {
+    return before.slice(0, count);
+  }
+
+  if (count <= before.length + emphasis.length) {
+    return (
+      <>
+        {before}
+        <strong className="font-semibold text-ink">
+          {emphasis.slice(0, count - before.length)}
+        </strong>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {before}
+      <strong className="font-semibold text-ink">{emphasis}</strong>
+      {after.slice(0, count - before.length - emphasis.length)}
+    </>
+  );
+}
+
+function OpeningIntro({
+  typing = false,
+  onProgress,
+  onDone,
+}: {
+  typing?: boolean;
+  onProgress?: () => void;
+  onDone?: () => void;
+}) {
+  const fullBio = `${intro.bioBefore}${intro.bioEmphasis}${intro.bioAfter}`;
+  const [headlineCount, setHeadlineCount] = useState(
+    typing ? 0 : intro.headline.length,
+  );
+  const [bioCount, setBioCount] = useState(typing ? 0 : fullBio.length);
+  const [linksVisible, setLinksVisible] = useState(!typing);
+  const [phase, setPhase] = useState<"headline" | "bio" | "done">(
+    typing ? "headline" : "done",
+  );
+  const doneRef = useRef(false);
+  const onProgressRef = useRef(onProgress);
+  const onDoneRef = useRef(onDone);
+
+  useEffect(() => {
+    onProgressRef.current = onProgress;
+    onDoneRef.current = onDone;
+  }, [onProgress, onDone]);
+
+  useEffect(() => {
+    if (!typing) {
+      setHeadlineCount(intro.headline.length);
+      setBioCount(fullBio.length);
+      setLinksVisible(true);
+      setPhase("done");
+      return;
+    }
+
+    doneRef.current = false;
+    setHeadlineCount(0);
+    setBioCount(0);
+    setLinksVisible(false);
+    setPhase("headline");
+
+    let headlineIndex = 0;
+    let bioIndex = 0;
+    let mode: "headline" | "pause" | "bio" = "headline";
+    let pauseUntil = 0;
+    const delay = 22;
+
+    const id = window.setInterval(() => {
+      if (mode === "headline") {
+        headlineIndex = Math.min(intro.headline.length, headlineIndex + 1);
+        setHeadlineCount(headlineIndex);
+        onProgressRef.current?.();
+        if (headlineIndex >= intro.headline.length) {
+          mode = "pause";
+          pauseUntil = Date.now() + 180;
+          setPhase("bio");
+        }
+        return;
+      }
+
+      if (mode === "pause") {
+        if (Date.now() < pauseUntil) return;
+        mode = "bio";
+        return;
+      }
+
+      bioIndex = Math.min(fullBio.length, bioIndex + 1);
+      setBioCount(bioIndex);
+      onProgressRef.current?.();
+      if (bioIndex >= fullBio.length) {
+        window.clearInterval(id);
+        setLinksVisible(true);
+        setPhase("done");
+        if (!doneRef.current) {
+          doneRef.current = true;
+          onDoneRef.current?.();
+        }
+      }
+    }, delay);
+
+    return () => window.clearInterval(id);
+  }, [typing, fullBio]);
+
   return (
     <div className="space-y-2">
-      <p className="font-semibold text-ink">{intro.headline}</p>
-      <p>
-        {intro.bioBefore}
-        <strong className="font-semibold text-ink">{intro.bioEmphasis}</strong>
-        {intro.bioAfter}
+      <p className="font-semibold text-ink">
+        {intro.headline.slice(0, headlineCount)}
+        {typing && phase === "headline" ? <TypingCursor /> : null}
       </p>
-      <LinkCitations />
+      {headlineCount >= intro.headline.length ? (
+        <p>
+          {renderTypedBio(bioCount)}
+          {typing && phase === "bio" ? <TypingCursor /> : null}
+        </p>
+      ) : null}
+      {linksVisible ? <LinkCitations /> : null}
     </div>
   );
 }
@@ -464,10 +589,7 @@ function TypewriterText({
   return (
     <p className="whitespace-pre-wrap">
       {shown}
-      <span
-        className="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[0.15em] bg-ink-soft align-baseline animate-[gpt-pulse_1s_ease-in-out_infinite]"
-        aria-hidden="true"
-      />
+      <TypingCursor />
     </p>
   );
 }
@@ -501,14 +623,18 @@ function MessageBubble({
       >
         <SenderMeta at={message.at} />
         <div className="mt-1.5">
-          {message.typing ? (
+          {message.showLinks ? (
+            <OpeningIntro
+              typing={Boolean(message.typing)}
+              onProgress={onTypingProgress}
+              onDone={onTypingDone}
+            />
+          ) : message.typing ? (
             <TypewriterText
               text={message.text}
               onProgress={onTypingProgress}
               onDone={onTypingDone}
             />
-          ) : message.showLinks ? (
-            <OpeningIntro />
           ) : (
             <p className="whitespace-pre-wrap">{message.text}</p>
           )}
