@@ -108,7 +108,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <div className="flex w-full items-center justify-end px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:px-6">
+    <div className="flex w-full items-center justify-end pr-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:pr-3">
       <button
         type="button"
         onClick={cycleTheme}
