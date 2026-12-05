@@ -241,7 +241,10 @@ export function Chat() {
       <ThemeToggle />
       <section className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-4 pt-2 sm:px-6">
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 overflow-y-auto py-4" aria-live="polite">
+          <div
+            className="chat-scroll min-h-0 flex-1 overflow-y-auto py-4 pe-3 sm:pe-4"
+            aria-live="polite"
+          >
             <div className="flex flex-col gap-6">
               {messages.map((message) => (
                 <MessageBubble

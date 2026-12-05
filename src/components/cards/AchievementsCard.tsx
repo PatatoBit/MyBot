@@ -10,27 +10,32 @@ export function AchievementsCard() {
         {achievements.map((item, index) => {
           const last = index === achievements.length - 1;
           return (
-            <li key={item.title} className="relative flex gap-3">
-              <div className="relative flex w-3 shrink-0 flex-col items-center">
+            <li
+              key={item.title}
+              className={`relative grid grid-cols-[0.625rem_minmax(0,1fr)] gap-x-3 ${
+                last ? "" : "pb-4"
+              }`}
+            >
+              <div className="relative">
                 <span
-                  className="mt-1.5 size-2.5 shrink-0 rounded-full border-2 border-ink bg-bg"
+                  className="relative z-10 mt-1.5 block size-2.5 rounded-full border-2 border-ink bg-bg"
                   aria-hidden="true"
                 />
                 {!last ? (
                   <span
-                    className="mt-1 w-px flex-1 bg-rule-strong"
+                    className="absolute left-1/2 top-4 bottom-[-1.375rem] w-px -translate-x-1/2 bg-rule-strong"
                     aria-hidden="true"
                   />
                 ) : null}
               </div>
-              <div className={last ? "pb-0" : "pb-4"}>
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="font-medium text-ink">{item.title}</p>
-                  {item.when ? (
-                    <span className="shrink-0 text-[12px] tabular-nums text-ink-muted">
-                      {item.when}
-                    </span>
-                  ) : null}
+              <div className="min-w-0">
+                <div className="flex items-baseline gap-3">
+                  <p className="min-w-0 flex-1 font-medium text-ink">
+                    {item.title}
+                  </p>
+                  <span className="w-[4.75rem] shrink-0 text-end text-[12px] tabular-nums text-ink-muted">
+                    {item.when ?? ""}
+                  </span>
                 </div>
                 <p className="mt-0.5 text-[14px] leading-relaxed text-ink-soft">
                   {item.detail}
