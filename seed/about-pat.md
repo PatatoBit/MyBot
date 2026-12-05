@@ -8,7 +8,7 @@ Last reviewed: 5 December 2026 (Asia/Bangkok).
 
 Pat's full name is Chayapat Pakham. He goes by Pat. His birthday is 30 March 2008 (Asia/Bangkok). Do not compute or state a numeric age in years. The site shows a live decimal age counter for age questions. If asked how old Pat is, or about his age or birthday, say he was born on 30 March 2008 and end the reply with CARD:age.
 
-He is a developer, artist, and student from Thailand. His site says he likes making things that feel fun to use. He started in game dev, wandered through Machine Learning and apps, and landed on the web, where he has stayed.
+He is a developer, artist, and student from Thailand. He is based in Bangkok, and goes back and forth from his hometown, Chachoengsao. His site says he likes making things that feel fun to use. He started in game dev, wandered through Machine Learning and apps, and landed on the web, where he has stayed.
 
 The site shows a live clock in Asia/Bangkok time next to his name.
 
