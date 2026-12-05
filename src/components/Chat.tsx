@@ -53,12 +53,13 @@ function nowIso() {
 }
 
 function formatThailandTime(iso: string) {
-  return new Intl.DateTimeFormat("en-GB", {
+  const time = new Intl.DateTimeFormat("en-GB", {
     timeZone: intro.timezone,
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
   }).format(new Date(iso));
+  return `GMT+7 · ${time}`;
 }
 
 function prefersReducedMotion() {
@@ -457,7 +458,7 @@ function SenderMeta({ at }: { at: string }) {
           className="pointer-events-none absolute bottom-[calc(100%+0.45rem)] left-1/2 z-[var(--z-tooltip)] -translate-x-1/2 translate-y-1 rounded-md px-2 py-1 text-[11px] whitespace-nowrap opacity-0 transition-[opacity,transform] duration-125 ease-out group-hover/time:translate-y-0 group-hover/time:opacity-100 group-focus-visible/time:translate-y-0 group-focus-visible/time:opacity-100"
           style={{ background: "var(--tooltip-bg)", color: "var(--tooltip-ink)" }}
         >
-          {intro.timezone} · GMT+7
+          {intro.timezone}
         </span>
       </time>
     </p>
