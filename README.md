@@ -1,80 +1,131 @@
-# MyBot (build-day MVP)
+# MyBot (Chayapat Pakham)
 
 A single-user public chat page about Chayapat "Pat" Pakham. It answers only from his approved knowledge file, in the first person as Pat, with instant suggestion chips, a contact card for unknown questions, and an exact-match answer cache.
 
-This is a local demo. It is not set up for a public deploy yet.
+The site is built for [vinext](https://github.com/cloudflare/vinext) on Cloudflare Workers (Worker name: `chayapat-me`).
 
-## Setup
+## Local development
 
-You need Node 20 or newer, a Supabase project, and a small language model key.
+You need Node 20+, a Supabase project, and model credentials.
 
 1. Install dependencies:
 
    ```bash
-   cd mybot-app
    npm install
    ```
 
-2. Copy the environment file and fill in the values:
+2. Copy environment templates:
 
    ```bash
    cp .env.example .env.local
+   cp .dev.vars.example .dev.vars
    ```
 
-   Leave `OWNER_ID` as the value already in `.env.example`:
+   Fill in `.env.local` if you still use `npm run dev:next`. For the Worker runtime (`npm run dev`, `npm run preview`), put the same values in `.dev.vars` (never commit either file).
+
+   `OWNER_ID` should stay:
 
    `60e4637e-2e43-41ee-82d3-e46a550b0f5a`
 
-   Add your Supabase project URL and `SUPABASE_ANON_KEY` (the publishable or legacy anon key). The server uses this key only through SECURITY DEFINER RPCs. You can set `SUPABASE_SERVICE_ROLE_KEY` instead or as well, but it is optional. Do not put either key in client code or commit them.
+3. Apply Supabase migrations from `supabase/migrations/` and seed (`npm run seed` when you have `SUPABASE_SERVICE_ROLE_KEY`).
 
-3. In the Supabase SQL editor, run `supabase/migrations/0001_init.sql` and `supabase/migrations/0002_rpc.sql`. You can also apply them through the Supabase MCP if you use that.
-
-4. Seed the knowledge table from `seed/about-pat.md`. If you have `SUPABASE_SERVICE_ROLE_KEY`:
-
-   ```bash
-   npm run seed
-   ```
-
-   If you only have `SUPABASE_ANON_KEY`, insert the file into `knowledge` with SQL instead (the `npm run seed` script needs the service role key because it writes the table directly).
-
-5. Choose a model provider in `.env.local`.
-
-   - `LLM_PROVIDER=workers-ai` (default): set `CF_ACCOUNT_ID` and `CF_API_TOKEN`. The app calls Cloudflare Workers AI with `@cf/meta/llama-3.1-8b-instruct`.
-   - `LLM_PROVIDER=openai-compatible`: set `LLM_BASE_URL` (for example `https://api.openai.com/v1`), `LLM_API_KEY`, and `LLM_MODEL`.
-
-6. Start the app:
+4. Start the app (vinext + workerd):
 
    ```bash
    npm run dev
    ```
 
-   Open [http://localhost:3000](http://localhost:3000). Suggestion chips work even before Supabase or the model is configured. Typed questions need both.
+   Open [http://localhost:3000](http://localhost:3000). Suggestion chips work without Supabase or the model. Typed questions need both.
 
-## Optional local editor
-
-Set `ADMIN_PASSWORD` in `.env.local` and open [http://localhost:3000/admin](http://localhost:3000/admin) to edit the knowledge text. Loading the text works with the anon key. Saving still writes the table directly, so it needs `SUPABASE_SERVICE_ROLE_KEY`. This is a local-demo lock only. Add real authentication before any public deploy.
-
-## Useful commands
+## Commands
 
 ```bash
-npm run dev
-npm run seed
+npm run dev        # vinext dev server (workerd)
+npm run build      # production Worker build
+npm run preview    # serve the build locally in workerd
+npm run deploy     # build and deploy to Cloudflare Workers
+npm run dev:next   # original Next.js dev (optional)
 npm test
 npm run lint
-npm run build
+npm run seed
 ```
+
+## Deploy to Cloudflare Workers
+
+Deployment uses `cloudflare.config.ts` (source of truth) and `npm run deploy` (`vinext-cloudflare deploy`). The checked-in `wrangler.jsonc` shares the same Worker name for `wrangler` secret commands.
+
+1. Log in (once per machine):
+
+   ```bash
+   npx cf auth login
+   ```
+
+   In CI, set `CLOUDFLARE_API_TOKEN` with permission to edit Workers. Do not set `account_id` in config unless it is your own account.
+
+2. Set **non-secret** values (optional overrides; defaults for `OWNER_ID` and `LLM_PROVIDER` are already in `cloudflare.config.ts`):
+
+   | Variable | How to set |
+   | --- | --- |
+   | `OWNER_ID` | Default in config, or override in the dashboard |
+   | `LLM_PROVIDER` | Default `workers-ai` in config, or override |
+   | `SUPABASE_URL` | See secrets below (stored as a Worker secret binding) |
+
+3. Set **secrets** (repeat for each; use `.dev.vars` locally):
+
+   ```bash
+   npx wrangler secret put SUPABASE_URL
+   npx wrangler secret put SUPABASE_ANON_KEY
+   npx wrangler secret put CF_ACCOUNT_ID
+   npx wrangler secret put CF_API_TOKEN
+   ```
+
+   Optional:
+
+   ```bash
+   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+   npx wrangler secret put LLM_API_KEY
+   npx wrangler secret put ADMIN_PASSWORD
+   ```
+
+   Equivalent Cloudflare CLI:
+
+   ```bash
+   npx cf workers secrets update SUPABASE_ANON_KEY
+   ```
+
+4. Build and deploy:
+
+   ```bash
+   npm run deploy
+   ```
+
+5. Attach `chayapat.me` and `www.chayapat.me` in the Cloudflare dashboard (not in repo config). The app **301 redirects** `www.chayapat.me` to `https://chayapat.me` with the same path and query (`next.config.ts` redirects).
+
+## Environment reference
+
+| Name | Required | Notes |
+| --- | --- | --- |
+| `SUPABASE_URL` | Yes | Worker secret binding |
+| `SUPABASE_ANON_KEY` | Yes | Or `SUPABASE_SERVICE_ROLE_KEY` |
+| `OWNER_ID` | Yes | Default Pat id in config |
+| `LLM_PROVIDER` | Yes | `workers-ai` (default) or `openai-compatible` |
+| `CF_ACCOUNT_ID` | For Workers AI | Secret |
+| `CF_API_TOKEN` | For Workers AI | Secret |
+| `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | OpenAI-compatible | Optional text/secret bindings |
+| `SUPABASE_SERVICE_ROLE_KEY` | Optional | Admin save and `npm run seed` |
+| `ADMIN_PASSWORD` | Optional | `/admin` outside dev |
+
+Server code reads Worker bindings via `cloudflare:workers` (`src/lib/env.ts`).
 
 ## What it does
 
 - The whole page is the chat. Chips answer instantly from `src/content/chips.ts`, with no API call.
-- Typed questions go to `POST /api/chat`. The question is normalized (lowercase, trimmed, collapsed whitespace, trailing punctuation removed). An exact cache hit returns the saved answer and increments `hits`.
-- Otherwise the server loads the `knowledge` row for `OWNER_ID`, asks the model to answer only from that text, and caches good answers.
-- If the model replies `UNKNOWN`, the client attaches the `contacts` reply card and the answer is not cached.
-- The model may end a normal reply with `CARD:<id>` (allowed ids in `src/content/cards.ts`). The API strips that line, returns `{ answer, card }`, and stores `CARD:<id>` in the cache text so hits keep the card. Chips can set `card` without the model.
+- Typed questions go to `POST /api/chat` (normalize, cache, model, optional cards).
+- `POST /api/admin/knowledge` edits knowledge when configured.
 
 ## Files to know
 
-- `seed/about-pat.md`: public-safe knowledge, copied from the source file used to write this demo.
-- `supabase/migrations/0001_init.sql`: `knowledge` and `answer_cache` tables, with row level security and no public table policies.
-- `supabase/migrations/0002_rpc.sql`: `get_knowledge`, `get_cached_answer`, and `put_cached_answer` SECURITY DEFINER functions, with execute granted to `anon`.
-- `src/content/chips.ts`, `src/content/contact.ts`, and `src/content/cards.ts`: pre-written chip answers, contact links, and reply-card ids, taken only from the knowledge file.
+- `cloudflare.config.ts`: Worker name, compatibility, bindings.
+- `vite.config.ts`: vinext + Cloudflare Vite plugin.
+- `seed/about-pat.md`: public-safe knowledge.
+- `supabase/migrations/`: schema and RPCs.
