@@ -36,11 +36,4 @@ export const suggestionChips: SuggestionChip[] = [
     answer:
       "I'm studying at Patumwan Demonstration School for the last year. Heading into university soon.",
   },
-  {
-    id: "contact",
-    question: "How can I contact Pat?",
-    answer:
-      "You can reach me at pathonscript@gmail.com, or through my site at chayapat.me. I'm also on GitHub as PatatoBit, on X as @patatobit, on LinkedIn at linkedin.com/in/patato, and on Ko-fi at ko-fi.com/patatobit. For WayAuto product questions, use pat@wayauto.app.",
-    card: "contacts",
-  },
 ];
