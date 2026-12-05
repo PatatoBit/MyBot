@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { ageAnswer } from "@/content/age";
 import { isCardId, type CardId } from "@/content/cards";
 import { suggestionChips } from "@/content/chips";
 import { contactBlurb } from "@/content/contact";
@@ -15,6 +16,7 @@ import {
   openingAssistantText,
   openingUserQuestion,
 } from "@/content/site";
+import { isAgeQuestion } from "@/lib/age";
 import { MessageAttachment } from "./cards/MessageAttachment";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -167,6 +169,16 @@ export function Chat() {
     };
     setMessages((current) => [...current, userMessage]);
     setInput("");
+
+    if (isAgeQuestion(trimmed)) {
+      pushAssistant({ text: ageAnswer, card: "age" });
+      if (inputRef.current) {
+        inputRef.current.style.height = "auto";
+        inputRef.current.focus();
+      }
+      return;
+    }
+
     setPending(true);
     if (inputRef.current) {
       inputRef.current.style.height = "auto";

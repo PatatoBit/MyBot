@@ -55,6 +55,25 @@ describe("parseAssistantReply", () => {
         card: "contacts",
       },
     );
+    assert.deepEqual(
+      parseAssistantReply("I was born on 30 March 2008.\nCARD:age"),
+      {
+        type: "answer",
+        answer: "I was born on 30 March 2008.",
+        card: "age",
+      },
+    );
+  });
+
+  it("strips an inline trailing CARD marker on the same line", () => {
+    assert.deepEqual(
+      parseAssistantReply("I was born on 30 March 2008. CARD:age"),
+      {
+        type: "answer",
+        answer: "I was born on 30 March 2008.",
+        card: "age",
+      },
+    );
   });
 
   it("drops invented card ids but keeps the answer", () => {

@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { ageAnswer } from "@/content/age";
+import { isAgeQuestion } from "@/lib/age";
 import { getLlmConfig, getSupabaseConfig } from "@/lib/env";
 import { completeFromKnowledge } from "@/lib/llm";
 import {
@@ -35,6 +37,14 @@ export async function POST(request: Request) {
       { error: "Please type a question first." },
       { status: 400 },
     );
+  }
+
+  if (isAgeQuestion(question)) {
+    return NextResponse.json({
+      answer: ageAnswer,
+      card: "age",
+      cached: false,
+    });
   }
 
   const supabaseConfig = getSupabaseConfig();
