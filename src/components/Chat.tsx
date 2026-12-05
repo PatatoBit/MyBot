@@ -9,7 +9,7 @@ import {
 } from "react";
 import { ageAnswer } from "@/content/age";
 import { isCardId, type CardId } from "@/content/cards";
-import { suggestionChips } from "@/content/chips";
+import { suggestionChips, type SuggestionChip } from "@/content/chips";
 import { contactBlurb } from "@/content/contact";
 import {
   intro,
@@ -308,14 +308,27 @@ export function Chat() {
       >
         <div className="mx-auto w-full max-w-3xl px-4 pt-[max(3.75rem,calc(env(safe-area-inset-top)+1rem+2.75rem))] pb-4 sm:px-6 sm:pt-[calc(1.5rem+2.5rem)] sm:pb-5">
           <div className="flex flex-col gap-5 sm:gap-6">
-            {messages.map((message) => (
-              <MessageBubble
-                key={message.id}
-                message={message}
-                onTypingProgress={() => setTypingTick((n) => n + 1)}
-                onTypingDone={() => finishTyping(message.id)}
-              />
-            ))}
+            {messages.map((message, index) => {
+              const isLatest =
+                index === messages.length - 1 && message.role === "assistant";
+              const showChips =
+                isLatest &&
+                !message.typing &&
+                !pending &&
+                remainingChips.length > 0;
+
+              return (
+                <MessageBubble
+                  key={message.id}
+                  message={message}
+                  onTypingProgress={() => setTypingTick((n) => n + 1)}
+                  onTypingDone={() => finishTyping(message.id)}
+                  suggestionChips={showChips ? remainingChips : undefined}
+                  onSuggestion={handleChip}
+                  suggestionsBusy={busy}
+                />
+              );
+            })}
 
             {pending ? (
               <div className="flex items-start gap-2.5 sm:gap-3">
@@ -346,23 +359,6 @@ export function Chat() {
       </div>
 
       <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-        {remainingChips.length > 0 && !busy ? (
-          <div className="flex flex-wrap justify-end gap-2 pb-2.5 sm:pb-3">
-            {remainingChips.map((chip, index) => (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={() => handleChip(chip.id)}
-                disabled={busy}
-                style={{ animationDelay: `${index * 45}ms` }}
-                className="pressable rise-in min-h-11 max-w-full rounded-full border border-rule-strong bg-transparent px-3.5 py-2 text-left font-sans text-[15px] leading-snug text-ink transition-[background-color,border-color,opacity,transform] duration-150 ease-out hover:bg-bg-hover disabled:opacity-50 sm:min-h-10 sm:text-[15px]"
-              >
-                {chip.question}
-              </button>
-            ))}
-          </div>
-        ) : null}
-
         <div className="pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1">
           <Composer
             input={input}
@@ -670,10 +666,16 @@ function MessageBubble({
   message,
   onTypingProgress,
   onTypingDone,
+  suggestionChips: chips,
+  onSuggestion,
+  suggestionsBusy = false,
 }: {
   message: ChatMessage;
   onTypingProgress?: () => void;
   onTypingDone?: () => void;
+  suggestionChips?: SuggestionChip[];
+  onSuggestion?: (chipId: string) => void;
+  suggestionsBusy?: boolean;
 }) {
   if (message.role === "user") {
     return (
@@ -723,6 +725,22 @@ function MessageBubble({
           <p className="mt-2 text-[11px] text-ink-muted">Cached answer</p>
         ) : null}
         {!message.typing ? <MessageAttachment card={message.card} /> : null}
+        {chips && chips.length > 0 ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {chips.map((chip, index) => (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => onSuggestion?.(chip.id)}
+                disabled={suggestionsBusy}
+                style={{ animationDelay: `${index * 45}ms` }}
+                className="pressable rise-in min-h-11 max-w-full rounded-full border border-rule-strong bg-transparent px-3.5 py-2 text-left font-sans text-[15px] leading-snug text-ink transition-[background-color,border-color,opacity,transform] duration-150 ease-out hover:bg-bg-hover disabled:opacity-50 sm:min-h-10 sm:text-[15px]"
+              >
+                {chip.question}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   );

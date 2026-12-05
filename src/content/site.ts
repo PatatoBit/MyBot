@@ -18,7 +18,7 @@ export const intro = {
 } as const;
 
 /** Opening exchange shown as a normal chat thread. */
-export const openingUserQuestion = "Who is Pat?";
+export const openingUserQuestion = "Who are you?";
 
 export const openingAssistantText = `${intro.headline}
 

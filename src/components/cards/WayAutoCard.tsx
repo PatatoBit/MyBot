@@ -35,22 +35,22 @@ export function WayAutoCard() {
             height={48}
             className="absolute -top-6 left-3.5 size-12 rounded-[22%] image-outline sm:left-4"
           />
-          <div className="flex items-start justify-between gap-3 pt-8">
-            <div className="min-w-0">
-              <p className="font-semibold text-ink">{wayautoCard.name}</p>
-              <p className="mt-0.5 text-[14px] leading-relaxed text-ink-soft sm:text-[15px]">
-                {wayautoCard.tagline}
-              </p>
-              <p className="mt-2 text-[13px] leading-relaxed text-ink-muted sm:text-[14px]">
-                {wayautoCard.blurb}
-              </p>
-              <p className="mt-3 text-[13px] text-ink underline decoration-dotted decoration-[color:var(--link-underline)] underline-offset-[3px] transition-[text-decoration-color] duration-150 ease-out group-hover:decoration-ink">
-                {wayautoCard.label}
-              </p>
+          <div className="pt-8">
+            <div className="flex items-start justify-between gap-3">
+              <p className="min-w-0 font-semibold text-ink">{wayautoCard.name}</p>
+              <span className="shrink-0 pt-0.5 text-[12px] tabular-nums text-ink-muted">
+                {wayautoCard.status}
+              </span>
             </div>
-            <span className="shrink-0 pt-0.5 text-[12px] tabular-nums text-ink-muted">
-              {wayautoCard.status}
-            </span>
+            <p className="mt-0.5 text-[14px] leading-relaxed text-ink-soft sm:text-[15px]">
+              {wayautoCard.tagline}
+            </p>
+            <p className="mt-2 text-[13px] leading-relaxed text-ink-muted sm:text-[14px]">
+              {wayautoCard.blurb}
+            </p>
+            <p className="mt-3 text-[13px] text-ink underline decoration-dotted decoration-[color:var(--link-underline)] underline-offset-[3px] transition-[text-decoration-color] duration-150 ease-out group-hover:decoration-ink">
+              {wayautoCard.label}
+            </p>
           </div>
         </div>
       </a>

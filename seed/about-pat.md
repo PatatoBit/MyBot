@@ -23,7 +23,7 @@ He helps people learn to code and prototype apps with Swift at Swift Coding Club
 WayAuto is Pat's main public project, and the only app featured on chayapat.me.
 
 - Site: [wayauto.app](https://wayauto.app)
-- Tagline: "A driving log that keeps itself."
+- Tagline: "Automatic Drive Tracker for iPhone"
 - What it is: a simple iPhone app that records every trip in the background so you can just drive.
 - Status: in beta on TestFlight. Visitors can request an invite from the WayAuto home page with their email.
 - Latest shipped version on the public roadmap: 0.12.1 (roadmap last updated 23 November 2026).
