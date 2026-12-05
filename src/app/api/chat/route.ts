@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { getLlmConfig, getSupabaseConfig } from "@/lib/env";
 import { completeFromKnowledge } from "@/lib/llm";
-import { isUnknownToken, normalizeQuestion } from "@/lib/normalize";
+import {
+  encodeCachedAnswer,
+  normalizeQuestion,
+  parseAssistantReply,
+} from "@/lib/normalize";
 import {
   createServerClient,
   getCachedAnswer,
@@ -51,8 +55,13 @@ export async function POST(request: Request) {
   }
 
   if (cached.data) {
+    const parsed = parseAssistantReply(cached.data.answer);
+    if (parsed.type === "unknown") {
+      return NextResponse.json({ unknown: true, cached: true });
+    }
     return NextResponse.json({
-      answer: cached.data.answer,
+      answer: parsed.answer,
+      card: parsed.card,
       cached: true,
     });
   }
@@ -83,9 +92,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: llmConfig.error }, { status: 503 });
   }
 
-  let answer: string;
+  let rawAnswer: string;
   try {
-    answer = await completeFromKnowledge(
+    rawAnswer = await completeFromKnowledge(
       llmConfig.config,
       knowledgeText,
       question.trim(),
@@ -98,15 +107,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status: 502 });
   }
 
-  if (isUnknownToken(answer)) {
+  const parsed = parseAssistantReply(rawAnswer);
+  if (parsed.type === "unknown") {
     return NextResponse.json({ unknown: true });
   }
 
-  const insert = await putCachedAnswer(supabase, ownerId, normalized, answer);
+  const stored = encodeCachedAnswer(parsed.answer, parsed.card);
+  const insert = await putCachedAnswer(supabase, ownerId, normalized, stored);
 
   if (insert.error) {
-    return NextResponse.json({ answer, cached: false, warning: "Answered, but could not save to the cache." });
+    return NextResponse.json({
+      answer: parsed.answer,
+      card: parsed.card,
+      cached: false,
+      warning: "Answered, but could not save to the cache.",
+    });
   }
 
-  return NextResponse.json({ answer, cached: false });
+  return NextResponse.json({
+    answer: parsed.answer,
+    card: parsed.card,
+    cached: false,
+  });
 }

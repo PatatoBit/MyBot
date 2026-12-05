@@ -1,0 +1,24 @@
+import type { ComponentType } from "react";
+import type { CardId } from "@/content/cards";
+import { ContactCard } from "../ContactCard";
+import { AchievementsCard } from "./AchievementsCard";
+import { WayAutoCard } from "./WayAutoCard";
+
+const cardRegistry: Record<CardId, ComponentType> = {
+  contacts: ContactCard,
+  wayauto: WayAutoCard,
+  achievements: AchievementsCard,
+};
+
+export function MessageAttachment({ card }: { card?: CardId }) {
+  if (!card) return null;
+
+  const Card = cardRegistry[card];
+  if (!Card) return null;
+
+  return (
+    <div className="animate-[chip-fade-in_0.35s_ease-out_both]">
+      <Card />
+    </div>
+  );
+}

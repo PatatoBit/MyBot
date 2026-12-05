@@ -1,0 +1,9 @@
+export const wayautoCard = {
+  name: "WayAuto",
+  tagline: "A driving log that keeps itself.",
+  blurb:
+    "An iPhone app that records every trip in the background so you can just drive.",
+  status: "Beta on TestFlight",
+  href: "https://wayauto.app",
+  label: "wayauto.app",
+};

@@ -18,4 +18,4 @@ export const wayautoContact = {
 };
 
 export const contactBlurb =
-  "I don't have that in Pat's public notes. You can reach him with the links below.";
+  "I don't have that in my public notes. You can reach me with the links below.";

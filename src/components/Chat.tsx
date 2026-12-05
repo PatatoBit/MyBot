@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { isCardId, type CardId } from "@/content/cards";
 import { suggestionChips } from "@/content/chips";
 import { contactBlurb } from "@/content/contact";
 import {
@@ -14,8 +15,7 @@ import {
   openingAssistantText,
   openingUserQuestion,
 } from "@/content/site";
-import { ContactCard } from "./ContactCard";
-import { LinkCitations } from "./LinkCitations";
+import { MessageAttachment } from "./cards/MessageAttachment";
 import { ThemeToggle } from "./ThemeToggle";
 
 type ChatMessage = {
@@ -23,15 +23,16 @@ type ChatMessage = {
   role: "user" | "assistant";
   text: string;
   at: string;
-  unknown?: boolean;
+  card?: CardId;
   cached?: boolean;
   error?: boolean;
   typing?: boolean;
-  showLinks?: boolean;
+  intro?: boolean;
 };
 
 type ChatResponse = {
   answer?: string;
+  card?: CardId;
   cached?: boolean;
   unknown?: boolean;
   error?: string;
@@ -86,7 +87,8 @@ function createOpeningMessages(): ChatMessage[] {
       text: openingAssistantText,
       at,
       typing: true,
-      showLinks: true,
+      intro: true,
+      card: "contacts",
     },
   ];
 }
@@ -146,7 +148,7 @@ export function Chat() {
         role: "assistant",
         text: chip.answer,
         at,
-        unknown: Boolean(chip.showContact),
+        card: chip.card,
         typing: true,
       },
     ]);
@@ -186,7 +188,7 @@ export function Chat() {
       }
 
       if (data.unknown) {
-        pushAssistant({ text: contactBlurb, unknown: true });
+        pushAssistant({ text: contactBlurb, card: "contacts" });
         return;
       }
 
@@ -202,6 +204,7 @@ export function Chat() {
 
       pushAssistant({
         text: data.answer ?? "",
+        card: data.card && isCardId(data.card) ? data.card : undefined,
         cached: data.cached,
       });
     } catch {
@@ -449,7 +452,6 @@ function OpeningIntro({
     typing ? 0 : intro.headline.length,
   );
   const [bioCount, setBioCount] = useState(typing ? 0 : fullBio.length);
-  const [linksVisible, setLinksVisible] = useState(!typing);
   const [phase, setPhase] = useState<"headline" | "bio" | "done">(
     typing ? "headline" : "done",
   );
@@ -466,7 +468,6 @@ function OpeningIntro({
     if (!typing) {
       setHeadlineCount(intro.headline.length);
       setBioCount(fullBio.length);
-      setLinksVisible(true);
       setPhase("done");
       return;
     }
@@ -474,7 +475,6 @@ function OpeningIntro({
     doneRef.current = false;
     setHeadlineCount(0);
     setBioCount(0);
-    setLinksVisible(false);
     setPhase("headline");
 
     let headlineIndex = 0;
@@ -507,7 +507,6 @@ function OpeningIntro({
       onProgressRef.current?.();
       if (bioIndex >= fullBio.length) {
         window.clearInterval(id);
-        setLinksVisible(true);
         setPhase("done");
         if (!doneRef.current) {
           doneRef.current = true;
@@ -530,11 +529,6 @@ function OpeningIntro({
           {renderTypedBio(bioCount)}
           {typing && phase === "bio" ? <TypingCursor /> : null}
         </p>
-      ) : null}
-      {linksVisible ? (
-        <div className="animate-[chip-fade-in_0.35s_ease-out_both]">
-          <LinkCitations />
-        </div>
       ) : null}
     </div>
   );
@@ -625,7 +619,7 @@ function MessageBubble({
       >
         <SenderMeta at={message.at} />
         <div className="mt-1.5">
-          {message.showLinks ? (
+          {message.intro ? (
             <OpeningIntro
               typing={Boolean(message.typing)}
               onProgress={onTypingProgress}
@@ -644,7 +638,7 @@ function MessageBubble({
         {!message.typing && message.cached ? (
           <p className="mt-2 text-[11px] text-ink-muted">Cached answer</p>
         ) : null}
-        {!message.typing && message.unknown ? <ContactCard /> : null}
+        {!message.typing ? <MessageAttachment card={message.card} /> : null}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 # MyBot (build-day MVP)
 
-A single-user public chat page about Chayapat "Pat" Pakham. It answers only from his approved knowledge file, in the third person, with instant suggestion chips, a contact card for unknown questions, and an exact-match answer cache.
+A single-user public chat page about Chayapat "Pat" Pakham. It answers only from his approved knowledge file, in the first person as Pat, with instant suggestion chips, a contact card for unknown questions, and an exact-match answer cache.
 
 This is a local demo. It is not set up for a public deploy yet.
 
@@ -69,11 +69,12 @@ npm run build
 - The whole page is the chat. Chips answer instantly from `src/content/chips.ts`, with no API call.
 - Typed questions go to `POST /api/chat`. The question is normalized (lowercase, trimmed, collapsed whitespace, trailing punctuation removed). An exact cache hit returns the saved answer and increments `hits`.
 - Otherwise the server loads the `knowledge` row for `OWNER_ID`, asks the model to answer only from that text, and caches good answers.
-- If the model replies `UNKNOWN`, the UI shows the contact card and the answer is not cached.
+- If the model replies `UNKNOWN`, the client attaches the `contacts` reply card and the answer is not cached.
+- The model may end a normal reply with `CARD:<id>` (allowed ids in `src/content/cards.ts`). The API strips that line, returns `{ answer, card }`, and stores `CARD:<id>` in the cache text so hits keep the card. Chips can set `card` without the model.
 
 ## Files to know
 
 - `seed/about-pat.md`: public-safe knowledge, copied from the source file used to write this demo.
 - `supabase/migrations/0001_init.sql`: `knowledge` and `answer_cache` tables, with row level security and no public table policies.
 - `supabase/migrations/0002_rpc.sql`: `get_knowledge`, `get_cached_answer`, and `put_cached_answer` SECURITY DEFINER functions, with execute granted to `anon`.
-- `src/content/chips.ts` and `src/content/contact.ts`: pre-written chip answers and contact links, taken only from the knowledge file.
+- `src/content/chips.ts`, `src/content/contact.ts`, and `src/content/cards.ts`: pre-written chip answers, contact links, and reply-card ids, taken only from the knowledge file.
