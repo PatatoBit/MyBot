@@ -13,6 +13,9 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      CHAT_ANALYTICS: bindings.analyticsEngineDataset({
+        name: "chat_questions",
+      }),
       OWNER_ID: bindings.text("60e4637e-2e43-41ee-82d3-e46a550b0f5a"),
       LLM_PROVIDER: bindings.text("workers-ai"),
       CONTACT_FROM_EMAIL: bindings.text("Pat <hello@chayapat.me>"),

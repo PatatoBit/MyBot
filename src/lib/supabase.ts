@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { QuestionOutcome } from "./chat-analytics";
 import type { SupabaseConfig } from "./env";
 
 export type KnowledgeRow = {
@@ -199,4 +200,54 @@ export async function clearContactRequestDraft(
     return { ok: false, error: { message: result.error.message } };
   }
   return { ok: Boolean(result.data), error: null };
+}
+
+export type QuestionEventRow = {
+  id: string;
+  question: string;
+  question_normalized: string;
+  outcome: QuestionOutcome;
+  has_history: boolean;
+  created_at: string;
+};
+
+export async function insertQuestionEvent(
+  client: SupabaseClient,
+  ownerId: string,
+  input: {
+    question: string;
+    questionNormalized: string;
+    outcome: QuestionOutcome;
+    hasHistory: boolean;
+  },
+): Promise<{ data: string | null; error: { message: string } | null }> {
+  const result = await client.rpc("insert_question_event", {
+    p_owner: ownerId,
+    p_question: input.question,
+    p_question_normalized: input.questionNormalized,
+    p_outcome: input.outcome,
+    p_has_history: input.hasHistory,
+  });
+  if (result.error) {
+    return { data: null, error: { message: result.error.message } };
+  }
+  return { data: result.data as string, error: null };
+}
+
+export async function listQuestionEvents(
+  client: SupabaseClient,
+  ownerId: string,
+  limit = 100,
+): Promise<{
+  data: QuestionEventRow[] | null;
+  error: { message: string } | null;
+}> {
+  const result = await client.rpc("list_question_events", {
+    p_owner: ownerId,
+    p_limit: limit,
+  });
+  if (result.error) {
+    return { data: null, error: { message: result.error.message } };
+  }
+  return { data: (result.data ?? []) as QuestionEventRow[], error: null };
 }

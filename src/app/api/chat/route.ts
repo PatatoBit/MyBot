@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { ageAnswer } from "@/content/age";
 import { isAgeQuestion } from "@/lib/age";
+import {
+  writeChatAnalytics,
+  type QuestionOutcome,
+} from "@/lib/chat-analytics";
 import { getLlmConfig, getSupabaseConfig } from "@/lib/env";
 import {
   completeFromKnowledge,
@@ -17,6 +21,7 @@ import {
   createServerClient,
   getCachedAnswer,
   getKnowledge,
+  insertQuestionEvent,
   putCachedAnswer,
 } from "@/lib/supabase";
 
@@ -51,6 +56,48 @@ function parseHistory(value: unknown): ConversationMessage[] {
   return messages.slice(-MAX_HISTORY_MESSAGES);
 }
 
+async function recordQuestion(input: {
+  ownerId: string;
+  question: string;
+  questionNormalized: string;
+  outcome: QuestionOutcome;
+  hasHistory: boolean;
+}): Promise<void> {
+  writeChatAnalytics({
+    ownerId: input.ownerId,
+    outcome: input.outcome,
+    questionNormalized: input.questionNormalized,
+  });
+
+  try {
+    const supabaseConfig = getSupabaseConfig();
+    if (!supabaseConfig.ok) return;
+    const supabase = createServerClient(supabaseConfig.config);
+    await insertQuestionEvent(supabase, input.ownerId, {
+      question: input.question,
+      questionNormalized: input.questionNormalized,
+      outcome: input.outcome,
+      hasHistory: input.hasHistory,
+    });
+  } catch {
+    // Never fail chat on logging.
+  }
+}
+
+function tryRecordQuestion(input: {
+  question: string;
+  questionNormalized: string;
+  outcome: QuestionOutcome;
+  hasHistory: boolean;
+}): void {
+  const supabaseConfig = getSupabaseConfig();
+  if (!supabaseConfig.ok) return;
+  void recordQuestion({
+    ownerId: supabaseConfig.config.ownerId,
+    ...input,
+  });
+}
+
 export async function POST(request: Request) {
   let body: ChatBody;
   try {
@@ -73,8 +120,15 @@ export async function POST(request: Request) {
 
   const history = parseHistory(body.history);
   const hasHistory = history.length > 0;
+  const trimmedQuestion = question.trim();
 
   if (isAgeQuestion(question)) {
+    tryRecordQuestion({
+      question: trimmedQuestion,
+      questionNormalized: normalized,
+      outcome: "age",
+      hasHistory,
+    });
     return NextResponse.json({
       answer: ageAnswer,
       card: "age",
@@ -107,8 +161,22 @@ export async function POST(request: Request) {
     if (cached.data) {
       const parsed = parseAssistantReply(cached.data.answer);
       if (parsed.type === "unknown") {
+        void recordQuestion({
+          ownerId,
+          question: trimmedQuestion,
+          questionNormalized: normalized,
+          outcome: "unknown",
+          hasHistory,
+        });
         return NextResponse.json({ unknown: true, cached: true });
       }
+      void recordQuestion({
+        ownerId,
+        question: trimmedQuestion,
+        questionNormalized: normalized,
+        outcome: "cached",
+        hasHistory,
+      });
       return NextResponse.json({
         answer: parsed.answer,
         card: parsed.card,
@@ -154,7 +222,7 @@ export async function POST(request: Request) {
     rawAnswer = await completeFromKnowledge(
       llmConfig.config,
       knowledgeText,
-      question.trim(),
+      trimmedQuestion,
       history,
     );
   } catch (error) {
@@ -167,8 +235,23 @@ export async function POST(request: Request) {
 
   const parsed = parseAssistantReply(rawAnswer);
   if (parsed.type === "unknown") {
+    void recordQuestion({
+      ownerId,
+      question: trimmedQuestion,
+      questionNormalized: normalized,
+      outcome: "unknown",
+      hasHistory,
+    });
     return NextResponse.json({ unknown: true });
   }
+
+  void recordQuestion({
+    ownerId,
+    question: trimmedQuestion,
+    questionNormalized: normalized,
+    outcome: "answered",
+    hasHistory,
+  });
 
   if (!hasHistory) {
     const stored = encodeCachedAnswer(parsed.answer, parsed.card);
