@@ -73,13 +73,13 @@ export function buildVisitorReplyEmail(input: {
   return {
     subject: "Pat replied to your question",
     text: [
-      "Hey — thanks for writing. Here's my reply:",
+      "Hey, thanks for writing. Here's my reply:",
       "",
       `You asked: ${input.question}`,
       "",
       input.answer,
       "",
-      "— Pat",
+      "Pat",
       "https://chayapat.me",
     ].join("\n"),
   };

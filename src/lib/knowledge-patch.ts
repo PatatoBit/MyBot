@@ -19,6 +19,7 @@ Rules:
 - Shape: {"section":"...","markdown":"...","private":false}
 - "section" must be one of the listed headings when the fact belongs there, otherwise exactly "${FALLBACK_SECTION}".
 - "markdown" is 1-4 short sentences in third-person public-safe voice (Pat / he / his). Do not write first person.
+- The markdown MUST stand alone as a full fact: weave the visitor question's meaning into the sentence with Pat's answer. Never write bare answers like "Pat noted: X." Example: question "what is his primary school" + answer "Example School" -> "Pat's primary school was Example School."
 - Do not invent facts beyond Pat's answer. Soften or omit private details.
 - If the answer is private (home address, phone, money, health, passwords, unlisted emails, admissions scores/outcomes), set "private": true, leave "markdown" empty, and set "reason" briefly.
 - Do not include the visitor's email or name.
@@ -72,13 +73,35 @@ export function fallbackKnowledgePatch(
     };
   }
 
-  const sentence = /[.!?]$/.test(answer) ? answer : `${answer}.`;
-  const markdown = `Pat noted: ${sentence}`;
   return {
     section: guessSection(question),
-    markdown,
+    markdown: buildFallbackFact(question, answer),
     private: false,
   };
+}
+
+/** Turn Q+A into a standalone third-person fact sentence. */
+export function buildFallbackFact(question: string, answer: string): string {
+  const q = question.trim().replace(/[?!.]+$/g, "").replace(/\s+/g, " ");
+  const a = answer.trim().replace(/\s+/g, " ").replace(/[.]+$/g, "");
+
+  const whatIs =
+    /^(?:what|where|who|when|which)\s+(?:is|are|was|were)\s+(?:pat'?s|his|her)\s+(.+)$/i.exec(
+      q,
+    );
+  if (whatIs) {
+    const topic = whatIs[1].trim();
+    return `Pat's ${topic} is ${a}.`;
+  }
+
+  const whatIsBare =
+    /^(?:what|where|who|when|which)\s+(?:is|are|was|were)\s+(.+)$/i.exec(q);
+  if (whatIsBare) {
+    const topic = whatIsBare[1].trim().replace(/^(pat'?s|his|her)\s+/i, "");
+    return `Pat's ${topic} is ${a}.`;
+  }
+
+  return `When asked "${q}", Pat's public answer is that ${a}.`;
 }
 
 function guessSection(question: string): string {

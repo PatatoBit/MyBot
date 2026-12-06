@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  buildFallbackFact,
   fallbackKnowledgePatch,
   mergeKnowledgePatch,
   parseKnowledgePatchDraft,
@@ -29,12 +30,24 @@ describe("parseKnowledgePatchDraft", () => {
 describe("fallbackKnowledgePatch", () => {
   it("builds a third-person note from the answer", () => {
     const draft = fallbackKnowledgePatch(
-      "Where did he go to school?",
+      "what is his primary school",
       "Intertots Trilingual School",
     );
     assert.equal(draft.section, "Education and achievements");
-    assert.equal(draft.markdown, "Pat noted: Intertots Trilingual School.");
+    assert.equal(
+      draft.markdown,
+      "Pat's primary school is Intertots Trilingual School.",
+    );
     assert.equal(draft.private, false);
+  });
+});
+
+describe("buildFallbackFact", () => {
+  it("keeps question context in the fact", () => {
+    assert.equal(
+      buildFallbackFact("what is his primary school", "Intertots Trilingual School"),
+      "Pat's primary school is Intertots Trilingual School.",
+    );
   });
 });
 

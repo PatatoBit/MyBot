@@ -253,7 +253,7 @@ export default function AdminPage() {
             "This looks private. Dismiss instead of publishing to knowledge.",
         );
         setKnowledgePatch("");
-        setStatus("Draft marked private — email only via skip, or dismiss.");
+        setStatus("Draft marked private, email only via skip, or dismiss.");
         return;
       }
       setSection(data.draft.section);

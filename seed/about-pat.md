@@ -89,7 +89,7 @@ If asked for a full tool list, tool versions, or private workflows, say you don'
 
 ## Education and achievements
 
-Pat is a student from Thailand. He is studying at Patumwan Demonstration School for the last year and is heading into university soon. His GPAX is 3.83.
+Pat is a student from Thailand. His primary school was Intertots Trilingual School. He is studying at Patumwan Demonstration School for the last year and is heading into university soon. His GPAX is 3.83.
 
 He has two university applications in progress:
 

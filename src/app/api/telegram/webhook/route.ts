@@ -124,13 +124,13 @@ async function handleAuthorizedMessage(
           chatId,
           [
             "Commands:",
-            "/answer <id> — claim a question (then send your reply)",
-            "/answer <id> <text> — claim and answer in one message",
-            "/publish — email visitor + merge AI knowledge draft",
-            "/email — email visitor only",
-            "/dismiss — close without email",
-            "/edit — rewrite the pending answer",
-            "/status — show pending draft",
+            "/answer <id>, claim a question (then send your reply)",
+            "/answer <id> <text>, claim and answer in one message",
+            "/publish, email visitor + merge AI knowledge draft",
+            "/email, email visitor only",
+            "/dismiss, close without email",
+            "/edit, rewrite the pending answer",
+            "/status, show pending draft",
             "",
             "Or reply to a notify message with your answer.",
           ].join("\n"),
@@ -430,10 +430,10 @@ async function draftAndStore(
       "",
       draft.markdown,
       "",
-      "/publish — email + knowledge",
-      "/email — email only",
-      "/dismiss — drop it",
-      "/edit — rewrite answer",
+      "/publish, email + knowledge",
+      "/email, email only",
+      "/dismiss, drop it",
+      "/edit, rewrite answer",
     ].join("\n"),
   );
 }
@@ -488,7 +488,7 @@ function formatPendingStatus(row: ContactRequestRow): string {
       : "Answer: (waiting for your reply)",
     "",
     row.pending_private
-      ? "Knowledge: private — /email or /dismiss only"
+      ? "Knowledge: private, /email or /dismiss only"
       : row.pending_knowledge_patch
         ? `Section: ${row.pending_section ?? FALLBACK_SECTION}\n${row.pending_knowledge_patch}`
         : "Knowledge: (none yet)",
