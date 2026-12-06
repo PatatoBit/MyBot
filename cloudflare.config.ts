@@ -24,7 +24,8 @@ export default defineConfig({
       RESEND_API_KEY: bindings.secret(),
       TELEGRAM_BOT_TOKEN: bindings.secret(),
       TELEGRAM_WEBHOOK_SECRET: bindings.secret(),
-      TELEGRAM_ALLOWED_CHAT_ID: bindings.secret(),
+      // Chat id is not secret; keep as text so dashboard/local config stay aligned.
+      TELEGRAM_ALLOWED_CHAT_ID: bindings.text("7793829495"),
       LLM_BASE_URL: bindings.text(""),
       LLM_MODEL: bindings.text(""),
       // Optional: ADMIN_PASSWORD, SUPABASE_SERVICE_ROLE_KEY — set in dashboard
