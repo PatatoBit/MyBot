@@ -32,7 +32,9 @@ export function getSupabaseConfig():
   | { ok: true; config: SupabaseConfig }
   | { ok: false; error: string } {
   const url = read("SUPABASE_URL");
-  const apiKey = read("SUPABASE_ANON_KEY") ?? read("SUPABASE_SERVICE_ROLE_KEY");
+  // Prefer service role when present so admin/Telegram knowledge writes work.
+  // Anon still works for chat via SECURITY DEFINER RPCs.
+  const apiKey = read("SUPABASE_SERVICE_ROLE_KEY") ?? read("SUPABASE_ANON_KEY");
   const ownerId = read("OWNER_ID");
 
   if (!url || !apiKey || !ownerId) {
