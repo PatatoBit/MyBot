@@ -237,19 +237,27 @@ async function handleAuthorizedMessage(
           );
           return;
         }
+        const section = pending.pending_section ?? FALLBACK_SECTION;
+        const knowledgePatch = pending.pending_knowledge_patch;
         const result = await publishContactRequest({
           id: pending.id,
           visitorAnswer: pending.pending_visitor_answer ?? "",
-          section: pending.pending_section ?? FALLBACK_SECTION,
-          knowledgePatch: pending.pending_knowledge_patch,
+          section,
+          knowledgePatch,
           skipKnowledge: false,
         });
         await sendTelegramMessage(
           telegram,
           chatId,
           result.ok
-            ? result.warning ??
-                "Published. Visitor emailed and knowledge updated."
+            ? [
+                result.warning ??
+                  "Published. Visitor emailed and knowledge updated.",
+                "",
+                `Updated section: ${section}`,
+                "",
+                knowledgePatch.trim(),
+              ].join("\n")
             : `Publish failed: ${result.error}`,
         );
         return;
