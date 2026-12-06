@@ -182,12 +182,14 @@ export async function publishContactRequest(input: {
   const reply = buildVisitorReplyEmail({
     question: requestRow.question,
     answer: visitorAnswer,
+    siteUrl: configs.emailConfig.siteUrl,
   });
 
   const sent = await sendEmail(configs.emailConfig, {
     to: requestRow.visitor_email,
     subject: reply.subject,
     text: reply.text,
+    html: reply.html,
   });
 
   if (!sent.ok) {
