@@ -10,17 +10,17 @@ export type KnowledgePatchDraft = {
   reason?: string;
 };
 
-const DRAFT_SYSTEM = `You help maintain Pat's public knowledge file for his chatbot.
+const DRAFT_INSTRUCTIONS = `You help maintain Pat's public knowledge file for his chatbot.
 
-Given the current knowledge text, a visitor question, and Pat's answer, propose a short knowledge patch.
+Propose a short knowledge patch from the visitor question and Pat's answer.
 
 Rules:
 - Output ONLY a single JSON object, no markdown fences, no extra text.
 - Shape: {"section":"...","markdown":"...","private":false}
-- "section" must be an existing ## or ### heading from the knowledge text when the fact belongs there, otherwise exactly "${FALLBACK_SECTION}".
-- "markdown" is 1-4 short sentences in the same third-person public-safe voice as the knowledge file (Pat / he / his). Do not write first person.
+- "section" must be one of the listed headings when the fact belongs there, otherwise exactly "${FALLBACK_SECTION}".
+- "markdown" is 1-4 short sentences in third-person public-safe voice (Pat / he / his). Do not write first person.
 - Do not invent facts beyond Pat's answer. Soften or omit private details.
-- If the answer is private (home address, phone, money, health, passwords, unlisted emails, admissions scores/outcomes, or anything that should not be public), set "private": true, leave "markdown" empty, and set "reason" briefly.
+- If the answer is private (home address, phone, money, health, passwords, unlisted emails, admissions scores/outcomes), set "private": true, leave "markdown" empty, and set "reason" briefly.
 - Do not include the visitor's email or name.
 - Do not use em dashes.`;
 
@@ -30,9 +30,12 @@ export async function draftKnowledgePatch(
   question: string,
   visitorAnswer: string,
 ): Promise<KnowledgePatchDraft> {
-  const userPrompt = [
-    "Current knowledge text:",
-    knowledge.trim(),
+  const headings = listKnowledgeHeadings(knowledge);
+  const prompt = [
+    DRAFT_INSTRUCTIONS,
+    "",
+    "Available section headings:",
+    headings.length > 0 ? headings.map((h) => `- ${h}`).join("\n") : `- ${FALLBACK_SECTION}`,
     "",
     "Visitor question:",
     question.trim(),
@@ -40,14 +43,70 @@ export async function draftKnowledgePatch(
     "Pat's answer to the visitor:",
     visitorAnswer.trim(),
     "",
-    "Return the JSON object now.",
+    'Reply with JSON only, for example: {"section":"Education and achievements","markdown":"Pat studied at Example School.","private":false}',
   ].join("\n");
 
-  const raw = await completeChat(config, [
-    { role: "system", content: DRAFT_SYSTEM },
-    { role: "user", content: userPrompt },
-  ]);
-  return parseKnowledgePatchDraft(raw);
+  try {
+    // Single user message: Workers AI is more reliable without a heavy system+knowledge dump.
+    const raw = await completeChat(config, [
+      { role: "user", content: prompt },
+    ]);
+    return parseKnowledgePatchDraft(raw);
+  } catch {
+    return fallbackKnowledgePatch(question, visitorAnswer);
+  }
+}
+
+/** Deterministic draft when the model returns empty/invalid output. */
+export function fallbackKnowledgePatch(
+  question: string,
+  visitorAnswer: string,
+): KnowledgePatchDraft {
+  const answer = visitorAnswer.trim().replace(/\s+/g, " ");
+  if (!answer) {
+    return {
+      section: FALLBACK_SECTION,
+      markdown: "",
+      private: true,
+      reason: "empty answer",
+    };
+  }
+
+  const sentence = /[.!?]$/.test(answer) ? answer : `${answer}.`;
+  const markdown = `Pat noted: ${sentence}`;
+  return {
+    section: guessSection(question),
+    markdown,
+    private: false,
+  };
+}
+
+function guessSection(question: string): string {
+  const q = question.toLowerCase();
+  if (/(school|stud|educat|universit|college)/.test(q)) {
+    return "Education and achievements";
+  }
+  if (/(project|app|build|wayauto|work)/.test(q)) {
+    return "Projects";
+  }
+  if (/(contact|email|reach|twitter|github)/.test(q)) {
+    return "How to contact him or find him online";
+  }
+  if (/(hobby|fun|like|sister|family|girlfriend|friend)/.test(q)) {
+    return "Fun facts";
+  }
+  return FALLBACK_SECTION;
+}
+
+export function listKnowledgeHeadings(knowledge: string): string[] {
+  const headings: string[] = [];
+  for (const line of knowledge.split("\n")) {
+    const match = /^(#{2,3})\s+(.+?)\s*$/.exec(line.trim());
+    if (!match) continue;
+    const title = match[2].trim();
+    if (title && !headings.includes(title)) headings.push(title);
+  }
+  return headings;
 }
 
 export function parseKnowledgePatchDraft(raw: string): KnowledgePatchDraft {

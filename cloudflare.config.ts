@@ -21,13 +21,14 @@ export default defineConfig({
       SUPABASE_ANON_KEY: bindings.secret(),
       CF_ACCOUNT_ID: bindings.secret(),
       CF_API_TOKEN: bindings.secret(),
+      RESEND_API_KEY: bindings.secret(),
+      TELEGRAM_BOT_TOKEN: bindings.secret(),
+      TELEGRAM_WEBHOOK_SECRET: bindings.secret(),
+      TELEGRAM_ALLOWED_CHAT_ID: bindings.secret(),
       LLM_BASE_URL: bindings.text(""),
       LLM_MODEL: bindings.text(""),
-      // Optional secrets at runtime (admin, openai-compatible, seed, Resend,
-      // Telegram): set in the dashboard / wrangler secret put. Omit from env
-      // so deploy does not require them. Includes RESEND_API_KEY,
-      // TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, TELEGRAM_ALLOWED_CHAT_ID,
-      // ADMIN_PASSWORD, SUPABASE_SERVICE_ROLE_KEY.
+      // Optional: ADMIN_PASSWORD, SUPABASE_SERVICE_ROLE_KEY — set in dashboard
+      // when needed; omitted here so deploy does not require them.
     },
   }),
 });

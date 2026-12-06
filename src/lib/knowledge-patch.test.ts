@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  fallbackKnowledgePatch,
   mergeKnowledgePatch,
   parseKnowledgePatchDraft,
 } from "./knowledge-patch";
@@ -22,6 +23,18 @@ describe("parseKnowledgePatchDraft", () => {
     assert.equal(draft.private, true);
     assert.equal(draft.markdown, "");
     assert.equal(draft.reason, "phone number");
+  });
+});
+
+describe("fallbackKnowledgePatch", () => {
+  it("builds a third-person note from the answer", () => {
+    const draft = fallbackKnowledgePatch(
+      "Where did he go to school?",
+      "Intertots Trilingual School",
+    );
+    assert.equal(draft.section, "Education and achievements");
+    assert.equal(draft.markdown, "Pat noted: Intertots Trilingual School.");
+    assert.equal(draft.private, false);
   });
 });
 
