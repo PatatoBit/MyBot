@@ -145,7 +145,8 @@ Server code reads Worker bindings via `cloudflare:workers` (`src/lib/env.ts`).
 
 - The whole page is the chat. Chips answer instantly from `src/content/chips.ts`, with no API call.
 - Typed questions go to `POST /api/chat` (normalize, cache, model, optional cards).
-- Unknown answers show an Ask Pat form (`POST /api/contact`) that emails Pat and lands in `/admin` inbox.
+- Every typed question is logged to Supabase `question_events` and the Cloudflare Analytics Engine dataset `chat_questions` (chips are not logged).
+- Browse recent typed questions on `/admin` → Questions. Unknown answers show an Ask Pat form (`POST /api/contact`) that emails Pat and lands in the Inbox tab.
 - Publishing an inbox answer can AI-draft a knowledge patch, email the visitor, and merge into live Supabase knowledge.
 - With Telegram configured, new Ask Pat notes also ping your bot; reply in chat, then `/publish`, `/email`, or `/dismiss`.
 - `POST /api/admin/knowledge` edits knowledge when configured.

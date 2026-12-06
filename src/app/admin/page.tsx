@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import type { ContactRequestRow } from "@/lib/supabase";
+import type { QuestionOutcome } from "@/lib/chat-analytics";
+import type { ContactRequestRow, QuestionEventRow } from "@/lib/supabase";
 
 type Knowledge = {
   id: string;
@@ -11,7 +12,7 @@ type Knowledge = {
   updated_at: string;
 };
 
-type Tab = "inbox" | "knowledge";
+type Tab = "inbox" | "questions" | "knowledge";
 
 const openDev =
   process.env.NODE_ENV === "development" ||
@@ -40,7 +41,20 @@ export default function AdminPage() {
   const [privateWarning, setPrivateWarning] = useState<string | null>(null);
   const [inboxBusy, setInboxBusy] = useState(false);
 
+  const [questionEvents, setQuestionEvents] = useState<QuestionEventRow[]>([]);
+  const [questionsBusy, setQuestionsBusy] = useState(false);
+
   const selected = requests.find((row) => row.id === selectedId) ?? null;
+
+  const questionSummary: Record<QuestionOutcome, number> = {
+    age: 0,
+    cached: 0,
+    answered: 0,
+    unknown: 0,
+  };
+  for (const event of questionEvents) {
+    questionSummary[event.outcome] += 1;
+  }
 
   function withPassword<T extends Record<string, unknown>>(payload: T) {
     return openDev ? payload : { ...payload, password };
@@ -123,9 +137,37 @@ export default function AdminPage() {
     }
   }
 
+  async function loadQuestions(overridePassword?: string) {
+    setQuestionsBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/admin/question-events?limit=100", {
+        headers: openDev
+          ? undefined
+          : { "x-admin-password": overridePassword ?? password },
+      });
+      const data = (await response.json()) as {
+        events?: QuestionEventRow[];
+        error?: string;
+      };
+      if (!response.ok) {
+        setError(data.error ?? "Could not load questions.");
+        return false;
+      }
+      setQuestionEvents(data.events ?? []);
+      setUnlocked(true);
+      return true;
+    } catch {
+      setError("Could not reach the server.");
+      return false;
+    } finally {
+      setQuestionsBusy(false);
+    }
+  }
+
   useEffect(() => {
     if (!openDev) return;
-    void Promise.all([loadKnowledge(), loadInbox()]);
+    void Promise.all([loadKnowledge(), loadInbox(), loadQuestions()]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount in open-dev mode
   }, []);
 
@@ -172,7 +214,7 @@ export default function AdminPage() {
 
   function onUnlockSubmit(event: FormEvent) {
     event.preventDefault();
-    void Promise.all([loadKnowledge(), loadInbox()]);
+    void Promise.all([loadKnowledge(), loadInbox(), loadQuestions()]);
   }
 
   function selectRequest(row: ContactRequestRow) {
@@ -340,9 +382,11 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => {
-              void (tab === "inbox" ? loadInbox() : loadKnowledge());
+              if (tab === "inbox") void loadInbox();
+              else if (tab === "questions") void loadQuestions();
+              else void loadKnowledge();
             }}
-            disabled={loading || inboxBusy}
+            disabled={loading || inboxBusy || questionsBusy}
             className="min-h-10 rounded-full border border-rule-strong px-4 text-sm font-medium text-ink transition hover:bg-bg-hover disabled:opacity-50"
           >
             Reload
@@ -393,11 +437,19 @@ export default function AdminPage() {
       ) : null}
 
       {unlocked ? (
-        <div className="mt-5 flex gap-2 border-b border-rule pb-3">
+        <div className="mt-5 flex flex-wrap gap-2 border-b border-rule pb-3">
           <TabButton
             active={tab === "inbox"}
             onClick={() => setTab("inbox")}
             label={`Inbox${requests.length ? ` (${requests.length})` : ""}`}
+          />
+          <TabButton
+            active={tab === "questions"}
+            onClick={() => {
+              setTab("questions");
+              if (questionEvents.length === 0) void loadQuestions();
+            }}
+            label={`Questions${questionEvents.length ? ` (${questionEvents.length})` : ""}`}
           />
           <TabButton
             active={tab === "knowledge"}
@@ -559,6 +611,61 @@ export default function AdminPage() {
         </div>
       ) : null}
 
+      {unlocked && tab === "questions" ? (
+        <div className="mt-5 flex min-h-[28rem] flex-1 flex-col gap-4">
+          <div className="flex flex-wrap gap-2 text-sm text-ink-soft">
+            <SummaryPill
+              label="Answered"
+              value={questionSummary.answered}
+            />
+            <SummaryPill label="Cached" value={questionSummary.cached} />
+            <SummaryPill label="Unknown" value={questionSummary.unknown} />
+            <SummaryPill label="Age" value={questionSummary.age} />
+          </div>
+
+          <div className="rounded-2xl border border-rule bg-bg-panel p-3">
+            <p className="px-1 text-sm font-medium text-ink">
+              Recent typed questions
+            </p>
+            <p className="mt-1 px-1 text-xs text-ink-muted">
+              Suggestion chips are not logged. Deeper Cloudflare trends live in
+              the chat_questions Analytics Engine dataset.
+            </p>
+            {questionEvents.length === 0 ? (
+              <p className="mt-3 px-1 text-sm text-ink-muted">
+                {questionsBusy ? "Loading…" : "No typed questions yet."}
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y divide-rule">
+                {questionEvents.map((event) => (
+                  <li
+                    key={event.id}
+                    className="flex flex-col gap-1 px-1 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="whitespace-pre-wrap text-sm text-ink">
+                        {event.question}
+                      </p>
+                      {event.has_history ? (
+                        <p className="mt-1 text-[11px] text-ink-muted">
+                          Follow-up in thread
+                        </p>
+                      ) : null}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2 text-[11px] text-ink-muted">
+                      <OutcomeBadge outcome={event.outcome} />
+                      <time dateTime={event.created_at}>
+                        {new Date(event.created_at).toLocaleString()}
+                      </time>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      ) : null}
+
       {unlocked && tab === "knowledge" ? (
         <form
           id="knowledge-form"
@@ -656,6 +763,31 @@ function TabButton({
     >
       {label}
     </button>
+  );
+}
+
+function SummaryPill({ label, value }: { label: string; value: number }) {
+  return (
+    <span className="rounded-full border border-rule px-3 py-1.5">
+      <span className="text-ink-muted">{label}</span>{" "}
+      <span className="font-medium text-ink">{value}</span>
+    </span>
+  );
+}
+
+function OutcomeBadge({ outcome }: { outcome: QuestionOutcome }) {
+  const label =
+    outcome === "age"
+      ? "Age"
+      : outcome === "cached"
+        ? "Cached"
+        : outcome === "answered"
+          ? "Answered"
+          : "Unknown";
+  return (
+    <span className="rounded-full border border-rule-strong px-2 py-0.5 font-medium text-ink">
+      {label}
+    </span>
   );
 }
 
