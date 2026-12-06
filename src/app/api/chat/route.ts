@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { ageAnswer } from "@/content/age";
 import { isAgeQuestion } from "@/lib/age";
 import { getLlmConfig, getSupabaseConfig } from "@/lib/env";
-import { completeFromKnowledge } from "@/lib/llm";
+import {
+  completeFromKnowledge,
+  MAX_HISTORY_MESSAGES,
+  type ConversationMessage,
+} from "@/lib/llm";
 import {
   encodeCachedAnswer,
   normalizeQuestion,
@@ -17,7 +21,31 @@ import {
 
 type ChatBody = {
   question?: unknown;
+  history?: unknown;
 };
+
+const MAX_HISTORY_CONTENT_LENGTH = 2_000;
+
+function parseHistory(value: unknown): ConversationMessage[] {
+  if (!Array.isArray(value)) return [];
+
+  const messages: ConversationMessage[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const role = (item as { role?: unknown }).role;
+    const content = (item as { content?: unknown }).content;
+    if (role !== "user" && role !== "assistant") continue;
+    if (typeof content !== "string") continue;
+    const trimmed = content.trim();
+    if (!trimmed) continue;
+    messages.push({
+      role,
+      content: trimmed.slice(0, MAX_HISTORY_CONTENT_LENGTH),
+    });
+  }
+
+  return messages.slice(-MAX_HISTORY_MESSAGES);
+}
 
 export async function POST(request: Request) {
   let body: ChatBody;
@@ -39,6 +67,9 @@ export async function POST(request: Request) {
     );
   }
 
+  const history = parseHistory(body.history);
+  const hasHistory = history.length > 0;
+
   if (isAgeQuestion(question)) {
     return NextResponse.json({
       answer: ageAnswer,
@@ -55,32 +86,41 @@ export async function POST(request: Request) {
   const { ownerId } = supabaseConfig.config;
   const supabase = createServerClient(supabaseConfig.config);
 
-  const cached = await getCachedAnswer(supabase, ownerId, normalized);
+  // Exact-match FAQ cache is only safe for standalone questions.
+  if (!hasHistory) {
+    const cached = await getCachedAnswer(supabase, ownerId, normalized);
 
-  if (cached.error) {
-    return NextResponse.json(
-      { error: "Could not read the answer cache. Check that the migration has been applied." },
-      { status: 500 },
-    );
-  }
-
-  if (cached.data) {
-    const parsed = parseAssistantReply(cached.data.answer);
-    if (parsed.type === "unknown") {
-      return NextResponse.json({ unknown: true, cached: true });
+    if (cached.error) {
+      return NextResponse.json(
+        {
+          error:
+            "Could not read the answer cache. Check that the migration has been applied.",
+        },
+        { status: 500 },
+      );
     }
-    return NextResponse.json({
-      answer: parsed.answer,
-      card: parsed.card,
-      cached: true,
-    });
+
+    if (cached.data) {
+      const parsed = parseAssistantReply(cached.data.answer);
+      if (parsed.type === "unknown") {
+        return NextResponse.json({ unknown: true, cached: true });
+      }
+      return NextResponse.json({
+        answer: parsed.answer,
+        card: parsed.card,
+        cached: true,
+      });
+    }
   }
 
   const knowledgeResult = await getKnowledge(supabase, ownerId);
 
   if (knowledgeResult.error) {
     return NextResponse.json(
-      { error: "Could not load Pat's knowledge. Check that the migration has been applied and npm run seed has been run." },
+      {
+        error:
+          "Could not load Pat's knowledge. Check that the migration has been applied and npm run seed has been run.",
+      },
       { status: 500 },
     );
   }
@@ -92,7 +132,10 @@ export async function POST(request: Request) {
 
   if (!knowledgeText) {
     return NextResponse.json(
-      { error: "No knowledge has been seeded yet. Run npm run seed after setting .env.local." },
+      {
+        error:
+          "No knowledge has been seeded yet. Run npm run seed after setting .env.local.",
+      },
       { status: 503 },
     );
   }
@@ -108,6 +151,7 @@ export async function POST(request: Request) {
       llmConfig.config,
       knowledgeText,
       question.trim(),
+      history,
     );
   } catch (error) {
     const message =
@@ -122,16 +166,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ unknown: true });
   }
 
-  const stored = encodeCachedAnswer(parsed.answer, parsed.card);
-  const insert = await putCachedAnswer(supabase, ownerId, normalized, stored);
+  if (!hasHistory) {
+    const stored = encodeCachedAnswer(parsed.answer, parsed.card);
+    const insert = await putCachedAnswer(supabase, ownerId, normalized, stored);
 
-  if (insert.error) {
-    return NextResponse.json({
-      answer: parsed.answer,
-      card: parsed.card,
-      cached: false,
-      warning: "Answered, but could not save to the cache.",
-    });
+    if (insert.error) {
+      return NextResponse.json({
+        answer: parsed.answer,
+        card: parsed.card,
+        cached: false,
+        warning: "Answered, but could not save to the cache.",
+      });
+    }
   }
 
   return NextResponse.json({

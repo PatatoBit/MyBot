@@ -254,11 +254,19 @@ export function Chat() {
 
     setPending(true);
 
+    // Capture prior turns before this question (messages state is still pre-append).
+    const history = messages
+      .filter((message) => !message.error && message.text.trim().length > 0)
+      .map((message) => ({
+        role: message.role,
+        content: message.text,
+      }));
+
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed }),
+        body: JSON.stringify({ question: trimmed, history }),
       });
 
       let data: ChatResponse = {};

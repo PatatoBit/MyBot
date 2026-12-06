@@ -7,6 +7,7 @@ const SYSTEM_PROMPT = `You are Pat (Chayapat Pakham) answering questions on your
 
 Rules:
 - Answer ONLY using the knowledge text provided below. Do not use outside knowledge.
+- Use earlier turns in this chat only to resolve follow-ups (pronouns, "that", "the second one", continuing a topic). Do not treat prior chat as a source of new facts.
 - Speak in the first person as Pat (I, me, my). Do not talk about yourself in the third person.
 - Keep answers short: a few plain sentences. Be friendly and casual. Do not sound like a press release.
 - Do not use em dashes.
@@ -29,14 +30,28 @@ export function buildSystemPrompt(knowledge: string): string {
 
 const WORKERS_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct";
 const TIMEOUT_MS = 30_000;
+/** Keep the last N prior turns so the model stays within context limits. */
+export const MAX_HISTORY_MESSAGES = 16;
+
+export type ConversationMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
 
 export async function completeFromKnowledge(
   config: LlmConfig,
   knowledge: string,
   question: string,
+  history: ConversationMessage[] = [],
 ): Promise<string> {
+  const prior = history.slice(-MAX_HISTORY_MESSAGES).map((message) => ({
+    role: message.role,
+    content: message.content,
+  }));
+
   const messages = [
     { role: "system", content: buildSystemPrompt(knowledge) },
+    ...prior,
     { role: "user", content: question },
   ];
 
