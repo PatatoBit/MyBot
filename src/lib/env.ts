@@ -92,9 +92,74 @@ export function getAdminPassword(): string | undefined {
   return read("ADMIN_PASSWORD");
 }
 
+export type ContactEmailConfig = {
+  apiKey: string;
+  fromEmail: string;
+  toEmail: string;
+  siteUrl: string;
+};
+
+export function getContactEmailConfig():
+  | { ok: true; config: ContactEmailConfig }
+  | { ok: false; error: string } {
+  const apiKey = read("RESEND_API_KEY");
+  const fromEmail = read("CONTACT_FROM_EMAIL");
+  const toEmail = read("CONTACT_TO_EMAIL") ?? "pathonscript@gmail.com";
+  const siteUrl = (read("CONTACT_SITE_URL") ?? "https://chayapat.me").replace(
+    /\/+$/,
+    "",
+  );
+
+  if (!apiKey || !fromEmail) {
+    return {
+      ok: false,
+      error:
+        "Contact email is not configured yet. Set RESEND_API_KEY and CONTACT_FROM_EMAIL.",
+    };
+  }
+
+  return {
+    ok: true,
+    config: { apiKey, fromEmail, toEmail, siteUrl },
+  };
+}
+
 /** Local-only: skip admin password while developing. Never enable this in production. */
 export function isDevAdminOpen(): boolean {
   if (process.env.NODE_ENV === "development") return true;
   const flag = read("DEV_OPEN_ADMIN")?.toLowerCase();
   return flag === "1" || flag === "true" || flag === "yes";
+}
+
+export type TelegramConfig = {
+  botToken: string;
+  webhookSecret: string;
+  allowedChatId: string;
+};
+
+export function getTelegramConfig():
+  | { ok: true; config: TelegramConfig }
+  | { ok: false; error: string } {
+  const botToken = read("TELEGRAM_BOT_TOKEN");
+  const webhookSecret = read("TELEGRAM_WEBHOOK_SECRET");
+  const allowedChatId = read("TELEGRAM_ALLOWED_CHAT_ID");
+
+  if (!botToken || !webhookSecret || !allowedChatId) {
+    return {
+      ok: false,
+      error:
+        "Telegram is not configured. Set TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, and TELEGRAM_ALLOWED_CHAT_ID.",
+    };
+  }
+
+  return {
+    ok: true,
+    config: { botToken, webhookSecret, allowedChatId },
+  };
+}
+
+/** Soft read for optional notify (contact form still works without Telegram). */
+export function getTelegramConfigOptional(): TelegramConfig | null {
+  const result = getTelegramConfig();
+  return result.ok ? result.config : null;
 }

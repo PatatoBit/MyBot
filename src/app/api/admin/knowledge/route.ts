@@ -1,33 +1,13 @@
 import { NextResponse } from "next/server";
 import {
-  getAdminPassword,
-  getSupabaseConfig,
-  isDevAdminOpen,
-} from "@/lib/env";
+  checkAdminPassword,
+  passwordFromBody,
+} from "@/lib/admin-auth";
+import { getSupabaseConfig, isDevAdminOpen } from "@/lib/env";
 import { createServerClient, getKnowledge } from "@/lib/supabase";
 
-function unauthorized(message: string, status = 401) {
-  return NextResponse.json({ error: message }, { status });
-}
-
-function checkPassword(provided: string | null): NextResponse | null {
-  if (isDevAdminOpen()) return null;
-
-  const expected = getAdminPassword();
-  if (!expected) {
-    return unauthorized(
-      "Admin is disabled. Set ADMIN_PASSWORD in .env.local, or run `npm run dev` so the editor opens automatically. It needs real auth before any public deploy.",
-      503,
-    );
-  }
-  if (!provided || provided !== expected) {
-    return unauthorized("Wrong password.");
-  }
-  return null;
-}
-
 export async function GET(request: Request) {
-  const denied = checkPassword(request.headers.get("x-admin-password"));
+  const denied = checkAdminPassword(request.headers.get("x-admin-password"));
   if (denied) return denied;
 
   const supabaseConfig = getSupabaseConfig();
@@ -66,9 +46,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Please send a JSON body." }, { status: 400 });
   }
 
-  const denied = checkPassword(
-    typeof body.password === "string" ? body.password : null,
-  );
+  const denied = checkAdminPassword(passwordFromBody(body));
   if (denied) return denied;
 
   const text = typeof body.body === "string" ? body.body.trim() : "";

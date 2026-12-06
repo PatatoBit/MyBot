@@ -17,5 +17,5 @@ export const wayautoContact = {
   site: "https://wayauto.app",
 };
 
-export const contactBlurb =
-  "I don't have that in my public notes. You can reach me with the links below.";
+export const askPatBlurb =
+  "I don't have that in my public notes. Leave the question below with an email and I'll get back to you.";

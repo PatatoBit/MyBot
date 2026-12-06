@@ -10,7 +10,7 @@ import {
 import { ageAnswer } from "@/content/age";
 import { isCardId, type CardId } from "@/content/cards";
 import { suggestionChips, type SuggestionChip } from "@/content/chips";
-import { contactBlurb } from "@/content/contact";
+import { askPatBlurb } from "@/content/contact";
 import {
   intro,
   openingAssistantText,
@@ -26,6 +26,7 @@ type ChatMessage = {
   text: string;
   at: string;
   card?: CardId;
+  askQuestion?: string;
   cached?: boolean;
   error?: boolean;
   typing?: boolean;
@@ -277,7 +278,11 @@ export function Chat() {
       }
 
       if (data.unknown) {
-        pushAssistant({ text: contactBlurb, card: "contacts" });
+        pushAssistant({
+          text: askPatBlurb,
+          card: "ask-pat",
+          askQuestion: trimmed,
+        });
         return;
       }
 
@@ -766,7 +771,12 @@ function MessageBubble({
         {!message.typing && message.cached ? (
           <p className="mt-2 text-[11px] text-ink-muted">Cached answer</p>
         ) : null}
-        {!message.typing ? <MessageAttachment card={message.card} /> : null}
+        {!message.typing ? (
+          <MessageAttachment
+            card={message.card}
+            askQuestion={message.askQuestion}
+          />
+        ) : null}
         {chips && chips.length > 0 ? (
           <div className="mt-3 flex flex-wrap gap-2">
             {chips.map((chip, index) => (

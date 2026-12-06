@@ -1,7 +1,8 @@
 import { cardIds } from "@/content/cards";
 import type { LlmConfig } from "./env";
 
-const allowedCards = cardIds.join(", ");
+/** ask-pat is UI-only for UNKNOWN replies; the model must not emit it. */
+const allowedCards = cardIds.filter((id) => id !== "ask-pat").join(", ");
 
 const SYSTEM_PROMPT = `You are Pat (Chayapat Pakham) answering questions on your public page.
 
@@ -38,6 +39,11 @@ export type ConversationMessage = {
   content: string;
 };
 
+export type LlmChatMessage = {
+  role: "system" | "user" | "assistant";
+  content: string;
+};
+
 export async function completeFromKnowledge(
   config: LlmConfig,
   knowledge: string,
@@ -49,17 +55,30 @@ export async function completeFromKnowledge(
     content: message.content,
   }));
 
-  const messages = [
+  const messages: LlmChatMessage[] = [
     { role: "system", content: buildSystemPrompt(knowledge) },
     ...prior,
     { role: "user", content: question },
   ];
 
+  return completeChat(config, messages);
+}
+
+/** Low-level chat completion with a custom message list (admin tools, drafts). */
+export async function completeChat(
+  config: LlmConfig,
+  messages: LlmChatMessage[],
+): Promise<string> {
+  const normalized = messages.map((message) => ({
+    role: message.role,
+    content: message.content,
+  }));
+
   if (config.provider === "workers-ai") {
-    return completeWorkersAi(config.accountId, config.apiToken, messages);
+    return completeWorkersAi(config.accountId, config.apiToken, normalized);
   }
 
-  return completeOpenAiCompatible(config, messages);
+  return completeOpenAiCompatible(config, normalized);
 }
 
 type ChatMessage = { role: string; content: string };

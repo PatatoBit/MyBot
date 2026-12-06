@@ -1,4 +1,10 @@
-export const cardIds = ["contacts", "wayauto", "achievements", "age"] as const;
+export const cardIds = [
+  "contacts",
+  "ask-pat",
+  "wayauto",
+  "achievements",
+  "age",
+] as const;
 
 export type CardId = (typeof cardIds)[number];
 
