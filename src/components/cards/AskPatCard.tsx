@@ -1,7 +1,9 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { LinkCitations } from "../LinkCitations";
+
+const EMAIL_STORAGE_KEY = "ask-pat-email";
 
 type AskPatCardProps = {
   initialQuestion: string;
@@ -15,6 +17,11 @@ export function AskPatCard({ initialQuestion }: AskPatCardProps) {
     "idle",
   );
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const stored = window.localStorage.getItem(EMAIL_STORAGE_KEY);
+    if (stored) setEmail(stored);
+  }, []);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -53,6 +60,7 @@ export function AskPatCard({ initialQuestion }: AskPatCardProps) {
         return;
       }
 
+      window.localStorage.setItem(EMAIL_STORAGE_KEY, trimmedEmail);
       setStatus("sent");
     } catch {
       setError("Could not reach the server. Try again in a moment.");
