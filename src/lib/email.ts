@@ -106,7 +106,7 @@ export function buildVisitorReplyEmail(input: {
       "",
       input.answer,
       "",
-      "Pat",
+      "-Pat",
       siteUrl,
     ].join("\n"),
     html: `<!DOCTYPE html>
@@ -161,7 +161,7 @@ export function buildVisitorReplyEmail(input: {
                 </div>
 
                 <p style="margin:8px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#0d0d0d;">
-                  Pat
+                  -Pat
                 </p>
                 <p style="margin:4px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.4;">
                   <a href="${siteUrl}" style="color:#0d0d0d;text-decoration:underline;">chayapat.me</a>
