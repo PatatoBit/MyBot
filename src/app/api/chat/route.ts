@@ -9,6 +9,7 @@ import {
 } from "@/lib/llm";
 import {
   encodeCachedAnswer,
+  isUnknownReply,
   normalizeQuestion,
   parseAssistantReply,
 } from "@/lib/normalize";
@@ -38,9 +39,12 @@ function parseHistory(value: unknown): ConversationMessage[] {
     if (typeof content !== "string") continue;
     const trimmed = content.trim();
     if (!trimmed) continue;
+    // UI shows a leave-an-email blurb for UNKNOWN; restore the token for the model.
+    const normalized =
+      role === "assistant" && isUnknownReply(trimmed) ? "UNKNOWN" : trimmed;
     messages.push({
       role,
-      content: trimmed.slice(0, MAX_HISTORY_CONTENT_LENGTH),
+      content: normalized.slice(0, MAX_HISTORY_CONTENT_LENGTH),
     });
   }
 

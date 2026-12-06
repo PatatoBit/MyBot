@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { askPatBlurb } from "@/content/contact";
 import {
   encodeCachedAnswer,
+  isUnknownReply,
   isUnknownToken,
   normalizeQuestion,
   parseAssistantReply,
@@ -38,12 +40,24 @@ describe("isUnknownToken", () => {
   });
 });
 
+describe("isUnknownReply", () => {
+  it("treats the Ask Pat UI blurb as unknown", () => {
+    assert.equal(isUnknownReply(askPatBlurb), true);
+    assert.equal(isUnknownReply(`  ${askPatBlurb}  `), true);
+    assert.equal(isUnknownReply("I don't know that."), false);
+  });
+});
+
 describe("parseAssistantReply", () => {
   it("returns unknown for the UNKNOWN token", () => {
     assert.deepEqual(parseAssistantReply("UNKNOWN"), { type: "unknown" });
     assert.deepEqual(parseAssistantReply("UNKNOWN\nCARD:contacts"), {
       type: "unknown",
     });
+  });
+
+  it("returns unknown when the model echoes the Ask Pat blurb", () => {
+    assert.deepEqual(parseAssistantReply(askPatBlurb), { type: "unknown" });
   });
 
   it("strips a trailing CARD line when the id is allowed", () => {

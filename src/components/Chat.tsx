@@ -256,11 +256,16 @@ export function Chat() {
     setPending(true);
 
     // Capture prior turns before this question (messages state is still pre-append).
+    // Ask-Pat UI blurbs must go back as UNKNOWN so the model keeps the protocol
+    // instead of echoing the leave-an-email copy (which skips the form).
     const history = messages
       .filter((message) => !message.error && message.text.trim().length > 0)
       .map((message) => ({
         role: message.role,
-        content: message.text,
+        content:
+          message.role === "assistant" && message.card === "ask-pat"
+            ? "UNKNOWN"
+            : message.text,
       }));
 
     try {

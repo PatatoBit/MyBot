@@ -1,4 +1,5 @@
 import { isCardId, type CardId } from "@/content/cards";
+import { askPatBlurb } from "@/content/contact";
 
 export function normalizeQuestion(question: string): string {
   return question
@@ -11,6 +12,12 @@ export function normalizeQuestion(question: string): string {
 
 export function isUnknownToken(text: string): boolean {
   return /^UNKNOWN\s*[.]?$/i.test(text.trim());
+}
+
+/** True for the protocol token or a leaked Ask-Pat UI blurb. */
+export function isUnknownReply(text: string): boolean {
+  const trimmed = text.trim();
+  return isUnknownToken(trimmed) || trimmed === askPatBlurb;
 }
 
 export type ParsedAssistantReply =
@@ -55,7 +62,7 @@ function extractCardTrailer(text: string): {
 
 export function parseAssistantReply(text: string): ParsedAssistantReply {
   const { body, card } = extractCardTrailer(text);
-  if (isUnknownToken(text) || isUnknownToken(body)) {
+  if (isUnknownReply(text) || isUnknownReply(body)) {
     return { type: "unknown" };
   }
   if (card) {
