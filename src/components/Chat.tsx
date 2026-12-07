@@ -17,6 +17,7 @@ import {
   openingUserQuestion,
 } from "@/content/site";
 import { isAgeQuestion } from "@/lib/age";
+import { InlineMarkdown } from "@/lib/inline-markdown";
 import { MessageAttachment } from "./cards/MessageAttachment";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -656,12 +657,14 @@ function OpeningIntro({
   );
 }
 
-function TypewriterText({
+function AssistantMessageText({
   text,
+  typing = false,
   onProgress,
   onDone,
 }: {
   text: string;
+  typing?: boolean;
   onProgress?: () => void;
   onDone?: () => void;
 }) {
@@ -676,18 +679,20 @@ function TypewriterText({
   }, [onProgress, onDone]);
 
   useEffect(() => {
+    if (!typing) return;
+
     doneRef.current = false;
-
-    if (!text || prefersReducedMotion()) {
-      setShown(text);
-      onDoneRef.current?.();
-      return;
-    }
-
-    setShown("");
     let index = 0;
     const step =
-      text.length > 800 ? 4 : text.length > 360 ? 3 : text.length > 160 ? 2 : 1;
+      !text || prefersReducedMotion()
+        ? text.length || 1
+        : text.length > 800
+          ? 4
+          : text.length > 360
+            ? 3
+            : text.length > 160
+              ? 2
+              : 1;
     const delay = 22;
 
     const id = window.setInterval(() => {
@@ -704,12 +709,16 @@ function TypewriterText({
     }, delay);
 
     return () => window.clearInterval(id);
-  }, [text]);
+  }, [text, typing]);
+
+  // Same markdown renderer while typing and after — no layout swap on finish.
+  const display = typing ? shown : text;
+  const showCursor = typing && shown.length < text.length;
 
   return (
     <p className="whitespace-pre-wrap">
-      {shown}
-      {shown.length < text.length ? <TypingCursor /> : null}
+      <InlineMarkdown text={display} />
+      {showCursor ? <TypingCursor /> : null}
     </p>
   );
 }
@@ -763,14 +772,13 @@ function MessageBubble({
               onProgress={onTypingProgress}
               onDone={onTypingDone}
             />
-          ) : message.typing ? (
-            <TypewriterText
+          ) : (
+            <AssistantMessageText
               text={message.text}
+              typing={Boolean(message.typing)}
               onProgress={onTypingProgress}
               onDone={onTypingDone}
             />
-          ) : (
-            <p className="whitespace-pre-wrap">{message.text}</p>
           )}
         </div>
         {!message.typing && message.cached ? (
